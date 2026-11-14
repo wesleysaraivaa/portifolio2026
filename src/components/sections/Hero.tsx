@@ -58,6 +58,18 @@ export function Hero() {
         />
       </div>
 
+      <div aria-hidden="true" className="lg:hidden absolute inset-0 z-1 pointer-events-none overflow-hidden">
+        <img
+          src={wesleyDevImg}
+          alt=""
+          className="absolute right-0 top-0 h-full w-[72%] object-cover object-top grayscale brightness-75 opacity-40"
+          style={{
+            maskImage: 'radial-gradient(ellipse 100% 95% at 100% 45%, #000 15%, transparent 80%)',
+            WebkitMaskImage: 'radial-gradient(ellipse 100% 95% at 100% 45%, #000 15%, transparent 80%)',
+          }}
+        />
+      </div>
+
       <div
         aria-hidden="true"
         className="absolute inset-0 z-1 pointer-events-none"

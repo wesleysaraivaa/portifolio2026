@@ -1,177 +1,113 @@
-import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
-import { Menu, ChevronDown } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowUpRight, ChevronDown } from 'lucide-react'
+import { useGSAP } from '@gsap/react'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { followSection } from '@/lib/navigation'
+import { navigationItems } from './navigationItems'
 import { MobileMenu } from './MobileMenu'
-import { cn } from '@/lib/utils'
-import { scrollToSection } from '@/lib/navigation'
 
-interface SubItem {
-  label: string
-  href: string
-}
-
-interface NavItem {
-  number: string
-  label: string
-  href: string
-  ids: string[]
-  subItems?: SubItem[]
-}
-
-const navItems: NavItem[] = [
-  { number: '00', label: 'INÍCIO', href: '#inicio', ids: ['inicio'] },
-  { 
-    number: '01', 
-    label: 'SOBRE', 
-    href: '#sobre', 
-    ids: ['sobre', 'habilidades', 'formacao', 'trajetoria'],
-    subItems: [
-      { label: 'SOBRE MIM', href: '#sobre' },
-      { label: 'HABILIDADES', href: '#habilidades' },
-      { label: 'FORMAÇÃO', href: '#formacao' },
-      { label: 'TRAJETÓRIA', href: '#trajetoria' }
-    ]
-  },
-  { number: '02', label: 'SERVIÇOS', href: '#servicos', ids: ['servicos'] },
-  { number: '03', label: 'PROJETOS', href: '#projetos', ids: ['projetos'] },
-  { 
-    number: '04', 
-    label: 'PROCESSO', 
-    href: '#processo', 
-    ids: ['processo', 'diferenciais'],
-    subItems: [
-      { label: 'PROCESSO', href: '#processo' },
-      { label: 'DIFERENCIAIS', href: '#diferenciais' }
-    ]
-  },
-  { number: '05', label: 'CONTATO', href: '#contato', ids: ['contato'] },
-]
+const progressPath = 'M0 2H420l5-1h35l5 1h535'
 
 export function Header() {
-  const [scrolled, setScrolled] = useState(false)
-  const [activeSection, setActiveSection] = useState('inicio')
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [active, setActive] = useState('#inicio')
+  const [expanded, setExpanded] = useState('')
+  const header = useRef<HTMLElement>(null)
+  const progress = useRef<SVGPathElement>(null)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    const closeOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !header.current?.contains(event.target)) setExpanded('')
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    return () => document.removeEventListener('pointerdown', closeOutside)
   }, [])
 
-  useEffect(() => {
-    const allSectionIds = navItems.flatMap((item) => item.ids)
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            const matchedItem = navItems.find((item) => item.ids.includes(e.target.id))
-            if (matchedItem) {
-              setActiveSection(matchedItem.href.replace('#', ''))
-            }
-          }
-        })
+  useGSAP(() => {
+    const destinations = new Set(navigationItems.flatMap(({ href, children }) => [href, ...(children ?? []).map((child) => child.href)]))
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('main section[id]'))
+      .filter((section) => destinations.has('#' + section.id))
+    let positions: number[] = []
+    let current = ''
+    const update = (trigger: ScrollTrigger) => {
+      const y = trigger.scroll() ?? 0
+      let index = positions.length - 1
+      while (index > 0 && positions[index] > y + 140) index -= 1
+      const id = sections[index]?.id ?? 'inicio'
+      if (current !== id) {
+        current = id
+        setActive('#' + id)
+      }
+      if (header.current) {
+        const scrolled = String(y > 24)
+        if (header.current.dataset.scrolled !== scrolled) header.current.dataset.scrolled = scrolled
+      }
+      progress.current?.setAttribute('stroke-dashoffset', String(1 - trigger.progress))
+    }
+    ScrollTrigger.create({
+      start: 0,
+      end: 'max',
+      onUpdate: update,
+      onRefresh(trigger) {
+        const y = trigger.scroll() ?? 0
+        positions = sections.map((section) => section.getBoundingClientRect().top + y)
+        update(trigger)
       },
-      { rootMargin: '-40% 0px -50% 0px' }
-    )
-    allSectionIds.forEach((id) => {
-      const el = document.getElementById(id)
-      if (el) observer.observe(el)
     })
-    return () => observer.disconnect()
-  }, [])
-
-  const handleNav = (href: string) => {
-    scrollToSection(href)
-  }
+  }, { scope: header })
 
   return (
-    <>
-      <motion.header
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] as const }}
-        className={cn(
-          'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
-          scrolled
-            ? 'bg-[#09090b]/95 backdrop-blur-sm border-b-2 border-[#3f3f46]'
-            : 'bg-transparent border-b border-transparent'
-        )}
-      >
-        <div className="max-w-7xl mx-auto flex items-center justify-between h-16 px-4 md:px-6">
-          <button
-            onClick={() => handleNav('#inicio')}
-            className="cursor-pointer font-bold text-sm uppercase tracking-widest text-[#fafafa] hover:text-brand-300 transition-colors duration-200"
-            aria-label="Ir para o início"
-          >
-            WPS
-          </button>
-
-          <nav className=" hidden lg:flex items-center gap-0 h-full" aria-label="Navegação principal">
-            {navItems.map((item) => (
-              <div
-                key={item.href}
-                className="relative group h-full flex items-center px-4"
-              >
-                <button
-                  onClick={() => handleNav(item.href)}
-                  className={cn(
-                    'flex items-center gap-1.5 text-xs font-mono uppercase cursor-pointer tracking-widest transition-colors duration-200 py-5',
-                    activeSection === item.href.replace('#', '')
-                      ? 'text-[#fafafa]'
-                      : 'text-[#71717a] hover:text-[#fafafa]'
-                  )}
-                >
-                  <span className="text-brand-500 mr-1">{item.number}</span>
-                  {item.label}
-                  {item.subItems && (
-                    <ChevronDown size={14} className="text-[#71717a] group-hover:text-brand-300 group-hover:rotate-180 transition-all duration-300 ease-out" />
-                  )}
-                </button>
-
-                {activeSection === item.href.replace('#', '') && (
-                  <motion.div
-                    layoutId="header-indicator"
-                    className="absolute bottom-0 left-4 right-4 h-0.5 bg-brand-400"
-                  />
+    <header ref={header} className="phase-header">
+      <div className="phase-header-inner">
+        <a className="phase-brand" href="#inicio" onClick={(event) => followSection(event)} aria-label="Wesley Saraiva, início">
+          <svg viewBox="0 0 28 22" width="28" height="22" aria-hidden="true">
+            <path d="M1 4 6 18l5-10 5 10 5-14M19 10l5 3 3-7" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+          </svg>
+          <span>Wesley Saraiva</span>
+        </a>
+        <nav className="phase-desktop-nav" aria-label="Navegação principal">
+          <ul>
+            {navigationItems.slice(1, -1).map(({ href, label, children }) => (
+              <li key={href} data-active={active === href || children?.some((child) => child.href === active)}
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) setExpanded('')
+                }}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Escape' || expanded !== href) return
+                  setExpanded('')
+                  event.currentTarget.querySelector('button')?.focus()
+                }}>
+                <a href={href} aria-current={active === href ? 'location' : undefined}
+                  onClick={(event) => followSection(event, () => setExpanded(''))}>{label}</a>
+                {children && (
+                  <>
+                    <button type="button" aria-expanded={expanded === href} aria-controls={`nav-${href.slice(1)}`}
+                      aria-label={`Subseções de ${label}`} onClick={() => setExpanded(expanded === href ? '' : href)}>
+                      <ChevronDown size={14} aria-hidden="true" />
+                    </button>
+                    <ul id={`nav-${href.slice(1)}`} className="phase-submenu" hidden={expanded !== href}>
+                      {children.map((child) => (
+                        <li key={child.href}>
+                          <a href={child.href} aria-current={active === child.href ? 'location' : undefined}
+                            onClick={(event) => followSection(event, () => setExpanded(''))}>{child.label}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
                 )}
-
-                {item.subItems && (
-                  <div className="absolute top-full left-1/2 -translate-x-1/2 bg-[#09090b]/98 backdrop-blur-md border border-[#3f3f46] p-1.5 min-w-45 flex flex-col opacity-0 pointer-events-none translate-y-2 group-hover:opacity-100 group-hover:pointer-events-auto group-hover:translate-y-0 transition-all duration-300 ease-[0.22,1,0.36,1] shadow-2xl z-50">
-                    {item.subItems.map((sub) => (
-                      <button
-                        key={sub.href}
-                        onClick={() => handleNav(sub.href)}
-                        className="cursor-pointer text-left px-4 py-2.5 text-[12px] font-mono uppercase tracking-widest text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#18181b] transition-all duration-150"
-                      >
-                        {sub.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+              </li>
             ))}
-          </nav>
-
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => handleNav('#contato')}
-              className="cursor-pointer hidden md:flex items-center gap-2 h-9 px-5 bg-brand-400 hover:bg-brand-300 text-[#09090b] text-xs font-bold uppercase tracking-widest transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-brand-400"
-            >
-              VAMOS CONVERSAR
-            </button>
-            <button
-              onClick={() => setMenuOpen(true)}
-              className="lg:hidden size-10 flex items-center justify-center border border-[#3f3f46] text-[#fafafa] hover:border-[#3f3f46] hover:bg-white/[0.04] transition-colors duration-200"
-              aria-label="Abrir menu"
-              aria-expanded={menuOpen}
-            >
-              <Menu size={18} />
-            </button>
-          </div>
-        </div>
-      </motion.header>
-
-      <MobileMenu isOpen={menuOpen} onClose={() => setMenuOpen(false)} />
-    </>
+          </ul>
+        </nav>
+        <a href="#contato" className="phase-contact-link" onClick={(event) => followSection(event)}
+          aria-current={active === '#contato' ? 'location' : undefined}>
+          Contato <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+        <MobileMenu active={active} />
+      </div>
+      <svg className="phase-nav-progress" viewBox="0 0 1000 4" preserveAspectRatio="none" aria-hidden="true">
+        <path d={progressPath} pathLength="1" />
+        <path ref={progress} className="phase-nav-progress-fill" d={progressPath} pathLength="1" strokeDasharray="1" strokeDashoffset="1" />
+      </svg>
+    </header>
   )
 }

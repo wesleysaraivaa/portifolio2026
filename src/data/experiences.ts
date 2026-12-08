@@ -1,4 +1,4 @@
-export interface Experience {
+interface Experience {
   id: number
   number: string
   title: string

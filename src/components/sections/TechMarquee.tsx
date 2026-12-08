@@ -1,19 +1,4 @@
-import type { ComponentType, ReactNode } from 'react'
-import Marquee from 'react-fast-marquee'
-
-type MarqueeProps = {
-  speed?: number
-  gradient?: boolean
-  children?: ReactNode
-  'aria-hidden'?: boolean | 'true' | 'false'
-}
-
-// Normaliza o export do react-fast-marquee para compatibilidade entre o Vite dev server e a build de produção.
-const MarqueeComponent = (
-  typeof Marquee === 'function'
-    ? Marquee
-    : ((Marquee as unknown as { default: ComponentType<MarqueeProps> }).default || Marquee)
-) as ComponentType<MarqueeProps>
+import { DecorativeMarquee } from '@/components/shared/DecorativeMarquee'
 
 const technologies = [
   'HTML', 'CSS', 'JavaScript', 'TypeScript', 'React', 'Next.js',
@@ -31,11 +16,7 @@ export function TechMarquee() {
         {technologies.map((t) => <li key={t}>{t}</li>)}
       </ul>
 
-      <MarqueeComponent
-        speed={60}
-        gradient={false}
-        aria-hidden="true"
-      >
+      <DecorativeMarquee speed={60}>
         {technologies.map((tech, i) => (
           <span
             key={i}
@@ -45,7 +26,7 @@ export function TechMarquee() {
             <span className="text-brand-500" aria-hidden="true">·</span>
           </span>
         ))}
-      </MarqueeComponent>
+      </DecorativeMarquee>
     </section>
   )
 }

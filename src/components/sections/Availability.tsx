@@ -1,36 +1,22 @@
-import type { ComponentType, ReactNode } from 'react'
-import Marquee from 'react-fast-marquee'
-
-type MarqueeComponentType = ComponentType<{
-  speed?: number
-  gradient?: boolean
-  children?: ReactNode
-  'aria-hidden'?: boolean | 'true' | 'false'
-}>
-
-const MarqueeComponent = (
-  typeof Marquee === 'function'
-    ? Marquee
-    : (Marquee as unknown as { default: MarqueeComponentType }).default || Marquee
-) as MarqueeComponentType
+import { DecorativeMarquee } from "@/components/shared/DecorativeMarquee";
 
 const marqueeItems = [
-  'DISPONÍVEL PARA NOVOS DESAFIOS',
-  'FREELANCE',
-  'DESENVOLVIMENTO WEB',
-  'SUPORTE TÉCNICO',
-  'OPEN TO WORK',
-]
+  "DISPONÍVEL PARA NOVOS DESAFIOS",
+  "FREELANCE",
+  "DESENVOLVIMENTO WEB",
+  "SUPORTE TÉCNICO",
+  "OPEN TO WORK",
+];
 
 export function Availability() {
   const scrollToContact = () => {
-    document.getElementById('contato')?.scrollIntoView({ behavior: 'smooth' })
-  }
+    document.getElementById("contato")?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
     <section
       id="disponibilidade"
-      className="relative py-24 md:py-32 bg-[#0b1220] border-y border-[#101f33] overflow-hidden"
+      className="relative py-24 md:py-32 bg-[#0b1220] border-y border-brand-900 overflow-hidden"
       aria-label="Disponibilidade profissional"
     >
       <div
@@ -42,28 +28,37 @@ export function Availability() {
         </span>
       </div>
 
-      <div className="absolute top-0 left-0 right-0 border-b border-[#101f33] py-3 overflow-hidden">
+      <div className="absolute top-0 left-0 right-0 border-b border-brand-900 py-3 overflow-hidden">
         <ul className="sr-only">
-          {marqueeItems.map((item) => <li key={item}>{item}</li>)}
+          {marqueeItems.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
         </ul>
-        <MarqueeComponent speed={50} gradient={false} aria-hidden="true">
+        <DecorativeMarquee speed={50}>
           {marqueeItems.map((item, i) => (
-            <span key={i} className="inline-flex items-center gap-6 mx-6 text-xs font-mono uppercase tracking-[0.2em] text-[#71717a]">
+            <span
+              key={i}
+              className="inline-flex items-center gap-6 mx-6 text-xs font-mono uppercase tracking-[0.2em] text-[#71717a]"
+            >
               {item}
-              <span aria-hidden="true" className="text-brand-500">·</span>
+              <span aria-hidden="true" className="text-brand-500">
+                ·
+              </span>
             </span>
           ))}
-        </MarqueeComponent>
+        </DecorativeMarquee>
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-6 text-center">
         <h2 className="text-[clamp(2.5rem,8vw,7rem)] font-black uppercase tracking-[-0.035em] leading-[0.9] text-[#fafafa] mb-6">
-          VAMOS CRIAR<br />
+          VAMOS CRIAR
+          <br />
           <span className="text-brand-400">ALGO?</span>
         </h2>
         <p className="text-lg text-[#a1a1aa] max-w-xl mx-auto mb-10 leading-relaxed">
-          Estou aberto a oportunidades profissionais, projetos freelance e colaborações
-          que envolvam desenvolvimento web, suporte técnico e soluções digitais.
+          Estou aberto a oportunidades profissionais, projetos freelance e
+          colaborações que envolvam desenvolvimento web, suporte técnico e
+          soluções digitais.
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-4">
@@ -85,7 +80,6 @@ export function Availability() {
             className="h-14 px-8 border border-[#27272a] text-[#52525b] text-sm font-bold uppercase tracking-widest transition-colors duration-200 opacity-60 cursor-not-allowed"
             title="Currículo em PDF em breve"
             aria-disabled="true"
-            onClick={() => {}}
           >
             BAIXAR CURRÍCULO
           </button>
@@ -95,5 +89,5 @@ export function Availability() {
         </p>
       </div>
     </section>
-  )
+  );
 }

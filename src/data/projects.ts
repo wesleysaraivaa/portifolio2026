@@ -8,8 +8,6 @@ export interface Project {
   category: 'site' | 'sistema' | 'estudo' | 'consultoria'
   projectUrl: string
   repositoryUrl?: string
-  featured: boolean
-  status: 'live' | 'archived' | 'wip'
   year: number
 }
 
@@ -23,8 +21,6 @@ export const projects: Project[] = [
     technologies: ['HTML', 'CSS', 'JavaScript'],
     category: 'site',
     projectUrl: 'https://passaportibiapaba.com.br/',
-    featured: true,
-    status: 'live',
     year: 2023,
   },
 
@@ -38,8 +34,6 @@ export const projects: Project[] = [
     category: 'estudo',
     projectUrl: 'https://my-links-retro-gameboy-wheat.vercel.app/',
     repositoryUrl: 'https://github.com/wesleysaraivaa/my-links-retro-gameboy',
-    featured: false,
-    status: 'live',
     year: 2026,
   },
 
@@ -53,8 +47,6 @@ export const projects: Project[] = [
     category: 'estudo',
     projectUrl: 'https://menu-sobremesa.vercel.app/',
     repositoryUrl: 'https://github.com/wesleysaraivaa/menu-sobremesa',
-    featured: true,
-    status: 'live',
     year: 2024,
   },
 
@@ -68,8 +60,6 @@ export const projects: Project[] = [
     category: 'site',
     projectUrl: 'https://florenzi-gelato.vercel.app/',
     repositoryUrl: 'https://github.com/wesleysaraivaa/florenzi-gelato',
-    featured: true,
-    status: 'live',
     year: 2026,
   },
 
@@ -83,8 +73,6 @@ export const projects: Project[] = [
     category: 'estudo',
     projectUrl: 'https://movies-neon-seven.vercel.app/',
     repositoryUrl: 'https://github.com/wesleysaraivaa/movies',
-    featured: false,
-    status: 'live',
     year: 2022,
   },
 
@@ -98,8 +86,6 @@ export const projects: Project[] = [
     category: 'site',
     projectUrl: 'https://jeri-life-tur.vercel.app/',
     repositoryUrl: 'https://github.com/wesleysaraivaa/jeriLifeTur',
-    featured: true,
-    status: 'live',
     year: 2026,
   },
 
@@ -113,8 +99,6 @@ export const projects: Project[] = [
     category: 'sistema',
     projectUrl: 'https://consultar-cnpj-3dih.vercel.app/',
     repositoryUrl: 'https://github.com/wesleysaraivaa/consultar-cnpj',
-    featured: false,
-    status: 'live',
     year: 2023,
   },
 
@@ -128,8 +112,6 @@ export const projects: Project[] = [
     category: 'site',
     projectUrl: 'https://www.alloguincho.com.br/',
     repositoryUrl: 'https://github.com/wesleysaraivaa/allo-guincho',
-    featured: true,
-    status: 'live',
     year: 2026,
   },
 
@@ -143,8 +125,6 @@ export const projects: Project[] = [
     category: 'site',
     projectUrl: 'https://elaine-rute-landing-page.vercel.app/',
     repositoryUrl: 'https://github.com/wesleysaraivaa/elaine-rute-landing-page',
-    featured: true,
-    status: 'live',
     year: 2023,
   },
 ]

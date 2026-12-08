@@ -15,22 +15,19 @@ const shots: [number, Face][] = [
   [.44, { eye: [2.7, -2.3, 6.7], target: [-.75, .53, 0] }],
   [.66, { eye: [2.6, -3.2, 8.6], target: [-.8, -.48, 0] }],
   [.83, { eye: [-.92, -.45, 10.7], target: [-.92, -.46, 0] }],
-  [1, { eye: [-.92, -.45, 10.7], target: [-.92, -.46, 0] }],
 ]
 const smooth = (value: number, start: number, end: number) => THREE.MathUtils.smoothstep(value, start, end)
 
 export function mountSystemScene(host: HTMLElement) {
-  const compact = host.clientWidth <= 760
-  const outline = host.parentElement?.querySelector<SVGPolylineElement>('[data-interface-trace]')
+  const compact = window.matchMedia('(max-width: 760px)').matches
   let renderer: THREE.WebGLRenderer
   try {
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !compact, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true })
   } catch {
     return
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, compact ? 1.2 : 1.65))
   renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.17
+  renderer.toneMappingExposure = 1.06
 
   const scene = new THREE.Scene()
   const camera = new THREE.PerspectiveCamera(36, 1, .1, 40)
@@ -38,7 +35,7 @@ export function mountSystemScene(host: HTMLElement) {
   const generator = new THREE.PMREMGenerator(renderer)
   const environment = generator.fromScene(studio, .18)
   scene.environment = environment.texture
-  scene.environmentIntensity = .6
+  scene.environmentIntensity = .48
   studio.dispose()
   generator.dispose()
 
@@ -212,18 +209,17 @@ export function mountSystemScene(host: HTMLElement) {
   const pulse = new THREE.Mesh(new THREE.SphereGeometry(.04, 12, 8), pulseMaterial)
   scene.add(pulse)
 
-  const key = new THREE.DirectionalLight(0xffead8, 3.3)
+  const key = new THREE.DirectionalLight(0xffead8, 2.9)
   key.position.set(-2, 5, 6)
-  const rim = new THREE.DirectionalLight(0xe2e8ed, 2.1)
+  const rim = new THREE.DirectionalLight(0xe2e8ed, 1.65)
   rim.position.set(5, 1, 3)
-  scene.add(key, rim, new THREE.HemisphereLight(0xb8c3c4, 0x382b25, 1.3))
+  scene.add(key, rim, new THREE.HemisphereLight(0xb8c3c4, 0x382b25, 1.1))
   host.append(renderer.domElement)
 
   const eye = new THREE.Vector3()
   const target = new THREE.Vector3()
   const endpoint = new THREE.Vector3()
   const projected = new THREE.Vector3()
-  const projectedTrace = copperRoute.map(([x, y]) => new THREE.Vector3(x, y, .049))
   let progress = 0
   let aspect = 1
   let lost = false
@@ -237,69 +233,48 @@ export function mountSystemScene(host: HTMLElement) {
     const move = smooth(value, start, end)
     eye.set(...first.eye).lerp(endpoint.set(...last.eye), move)
     target.set(...first.target).lerp(endpoint.set(...last.target), move)
-    if (aspect < 1) {
-      const topView = smooth(value, .65, .83)
-      eye.x -= target.x
-      eye.z += 3.9
-      target.x = -.11
-      target.y -= 1.48 - topView * .36
-    }
+    // The canvas now fills the visual column. Keep the shot angles as we recenter them.
+    eye.x -= target.x * .80
+    target.x *= .20
+    eye.z += .6 + Math.max(0, 1.7 - aspect) * 4.8
     camera.position.copy(eye)
     camera.lookAt(target)
     camera.updateMatrixWorld()
 
-    const seatCpu = smooth(value, .14, .30)
+    const cpuLift = 1 - smooth(value, .03, .30)
     const seatMemory = smooth(value, .31, .44)
     const insertDrive = smooth(value, .43, .51)
     const closeDrive = smooth(value, .51, .58)
     const seatExpansion = smooth(value, .57, .69)
-    cpu.visible = value >= .14
-    cpu.position.set(-1.08 - (1 - seatCpu) * .61, .73 + (1 - seatCpu) * .34, .11 + (1 - seatCpu) * 2.05)
-    cpu.rotation.set((1 - seatCpu) * -.30, (1 - seatCpu) * .18, (1 - seatCpu) * -.21)
+    cpu.position.set(-1.08 - cpuLift * .32, .73 + cpuLift * .88, .11 + cpuLift * 1.15)
+    cpu.rotation.set(cpuLift * -.23, cpuLift * .14, cpuLift * -.16)
     memory.visible = value >= .31
-    memory.position.set(.97, 1.28 + (1 - seatMemory) * .76, .15 + (1 - seatMemory) * 2)
+    memory.position.set(.97, 1.28 + (1 - seatMemory) * 2.8, .15 + (1 - seatMemory) * 2)
     memory.rotation.y = (1 - seatMemory) * -.3
     for (const { hinge, side } of locks) hinge.rotation.x = side * .58 * (1 - smooth(value, .40, .46))
     ssd.visible = value >= .43
-    ssd.position.set(2.68 - (1 - insertDrive) * 1.38, .31 + (1 - insertDrive) * .44, .045 + (1 - closeDrive) * .116)
+    ssd.position.set(2.68 + (1 - insertDrive) * 2.4, .31 + (1 - insertDrive) * .64, .045 + (1 - closeDrive) * .116)
     ssd.rotation.y = (1 - closeDrive) * .49
     expansion.visible = value >= .57
-    expansion.position.set(.34 + (1 - seatExpansion) * 1.17, -1.06 - (1 - seatExpansion) * .55, .114 + (1 - seatExpansion) * 1.56)
+    expansion.position.set(.34 + (1 - seatExpansion) * 1.17, -1.06 - (1 - seatExpansion) * 2.7, .114 + (1 - seatExpansion) * 1.56)
     expansion.rotation.y = (1 - seatExpansion) * .29
 
     const ignition = smooth(value, .69, .83)
-    const handoff = smooth(value, .82, .92)
-    signal.opacity = ignition * (1 - handoff)
-    pulse.visible = value > .69 && value < .86
+    signal.opacity = ignition
+    pulse.visible = ignition > 0 && ignition < 1
     pulseMaterial.opacity = Math.sin(ignition * Math.PI)
     route.getPoint(ignition, pulse.position)
-    key.intensity = 3.3 + ignition * .67
-    renderer.domElement.style.opacity = String(1 - handoff)
-
-    if (outline && value > .75) {
-      const morph = smooth(value, .85, .98)
-      const narrow = host.clientWidth <= 760
-      const x = narrow ? 105 : 506
-      const y = narrow ? 170 : 228
-      const width = narrow ? 790 : 383
-      const height = narrow ? 275 : 445
-      const corners = [[0, .17], [0, 0], [.17, 0], [.4, 0], [.6, 0], [1, 0], [1, .17], [1, .5], [1, 1], [.82, 1], [.51, 1], [0, 1]]
-      outline.setAttribute('points', projectedTrace.map((point, index) => {
-        projected.copy(point).project(camera)
-        const [u, v] = corners[index]
-        return [
-          THREE.MathUtils.lerp((projected.x + 1) * 500, x + width * u, morph),
-          THREE.MathUtils.lerp((1 - projected.y) * 500, y + height * v, morph),
-        ].join(',')
-      }).join(' '))
-    }
-    if (value < .93) renderer.render(scene, camera)
+    key.intensity = 2.9 + ignition * .36
+    renderer.render(scene, camera)
   }
   function resize() {
     const { clientWidth, clientHeight } = host
     aspect = clientWidth / Math.max(1, clientHeight)
     camera.aspect = aspect
     camera.updateProjectionMatrix()
+    const pixelBudget = compact ? 300_000 : 740_000
+    const pixelRatio = Math.sqrt(pixelBudget / Math.max(1, clientWidth * clientHeight))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.4, pixelRatio))
     renderer.setSize(clientWidth, clientHeight, false)
     draw(progress)
   }
@@ -313,6 +288,14 @@ export function mountSystemScene(host: HTMLElement) {
   host.dataset.ready = 'true'
   return {
     draw,
+    projectTrace() {
+      if (lost) return
+
+      return copperRoute.map(([x, y]): [number, number] => {
+        projected.set(x, y, .049).project(camera)
+        return [(projected.x + 1) / 2, (1 - projected.y) / 2]
+      })
+    },
     dispose() {
       observer.disconnect()
       renderer.domElement.removeEventListener('webglcontextlost', lose)
@@ -323,7 +306,6 @@ export function mountSystemScene(host: HTMLElement) {
       mask.dispose()
       renderer.dispose()
       renderer.domElement.remove()
-      outline?.removeAttribute('points')
       delete host.dataset.ready
     },
   }

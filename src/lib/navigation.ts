@@ -1,6 +1,6 @@
 import type { MouseEvent } from 'react'
 
-let scrollController: ((target: HTMLElement) => void) | undefined
+let scrollController: ((target: HTMLElement | number, immediate?: boolean) => void) | undefined
 
 export function setScrollController(controller: typeof scrollController) {
   scrollController = controller
@@ -11,6 +11,11 @@ export function scrollToSection(sectionId: string): void {
   if (!target) return
   if (scrollController) scrollController(target)
   else target.scrollIntoView({ behavior: 'instant', block: 'start' })
+}
+
+export function jumpToScrollPosition(top: number): void {
+  if (scrollController) scrollController(top, true)
+  else window.scrollTo({ top, behavior: 'instant' })
 }
 
 export function followSection(event: MouseEvent<HTMLAnchorElement>, onNavigate?: () => void) {

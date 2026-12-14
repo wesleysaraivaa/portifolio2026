@@ -17,7 +17,7 @@ export function usePageScroll() {
       const unsubscribe = lenis.on('scroll', ScrollTrigger.update)
       gsap.ticker.add(tick)
       gsap.ticker.lagSmoothing(0)
-      setScrollController((target) => lenis.scrollTo(target))
+      setScrollController((target, immediate) => lenis.scrollTo(target, { immediate }))
       return () => {
         setScrollController(undefined)
         gsap.ticker.remove(tick)

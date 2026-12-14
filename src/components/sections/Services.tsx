@@ -37,11 +37,11 @@ export function Services() {
                 variants={staggerItem}
                 onClick={handleContact}
                 aria-label={`Solicitar serviço: ${service.title}`}
-                className="group relative block w-full text-left cursor-pointer border-b border-[#27272a] transition-colors duration-300 hover:bg-white/[0.03] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-400"
+                className="group relative block w-full text-left cursor-pointer border-b border-[#27272a] transition-colors duration-300 hover:bg-white/3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-400"
               >
                 <span
                   aria-hidden="true"
-                  className="absolute left-0 top-0 bottom-0 w-[2px] bg-brand-400 origin-top scale-y-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-y-100 group-focus-visible:scale-y-100"
+                  className="absolute left-0 top-0 bottom-0 w-0.5 bg-brand-400 origin-top scale-y-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-y-100 group-focus-visible:scale-y-100"
                 />
 
                 <div className="grid grid-cols-1 md:grid-cols-12 items-start gap-x-8 gap-y-4 py-8 md:py-10 md:pl-8 md:pr-16">
@@ -80,7 +80,7 @@ export function Services() {
                 <ArrowUpRight
                   size={20}
                   aria-hidden="true"
-                  className="hidden md:block absolute right-6 top-1/2 -translate-y-1/2 text-[#52525b] transition-all duration-300 group-hover:text-brand-400 group-hover:translate-x-0.5 group-hover:-translate-y-[calc(50%_+_2px)]"
+                  className="hidden md:block absolute right-6 top-1/2 -translate-y-1/2 text-[#52525b] transition-all duration-300 group-hover:text-brand-400 group-hover:translate-x-0.5 group-hover:-translate-y-[calc(50%+2px)]"
                 />
               </motion.button>
             )

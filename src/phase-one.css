@@ -406,17 +406,23 @@ html:has(.phase-menu[open]) { overflow-y: hidden; }
   .signal-interface { width: calc(100% - 24px); }
 }
 
+@media (max-width: 420px) and (max-height: 620px) {
+  .signal-composition { gap: 12px; padding-top: calc(var(--signal-header) + 12px); }
+  .signal-visual { max-height: clamp(192px, 34svh, 224px); }
+  .signal-dock { min-height: 44px; }
+}
+
 @media (min-width: 640px) and (max-height: 620px) and (orientation: landscape) {
   .signal-stage::before { inset: 0 0 0 48%; }
   .signal-composition {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: minmax(min-content, 1fr) auto;
     gap: 12px 24px;
-    padding-top: calc(var(--signal-header) + 12px);
+    padding-top: calc(var(--signal-header) + 8px);
   }
   .signal-copy { gap: 12px; }
   .signal-author { margin-bottom: 8px; }
-  .signal-description { margin-top: 8px; }
+  .signal-description { margin-top: 8px; line-height: 1.4; }
   .signal-intro h1 { font-size: clamp(1.75rem, 3.4vw, 3.5rem); }
   .signal-visual { min-height: 192px; max-height: clamp(192px, 56svh, 328px); }
   .signal-stage-label { margin: 8px; }

@@ -113,7 +113,12 @@ export function useHeroMotion(
       observer.observe(preview)
 
       const timeline = gsap.timeline({
-        scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: .22 },
+        scrollTrigger: {
+          trigger: root,
+          start: 'top top',
+          end: () => `+=${root.offsetHeight - stage.offsetHeight}`,
+          scrub: .22,
+        },
       }).to(playhead, {
         progress: 1,
         duration: 1,
@@ -156,13 +161,15 @@ export function useHeroMotion(
     }
 
     const media = gsap.matchMedia(root)
-    media.add('(prefers-reduced-motion: no-preference) and (min-width: 360px) and (min-height: 700px)', () => {
+    media.add('(prefers-reduced-motion: no-preference)', () => {
       let motionContext: gsap.Context | undefined
       let fitFrame = 0
 
       const syncMotionToLayout = () => {
         const stageHeight = Math.max(stage.offsetHeight, stage.scrollHeight)
-        const fitsViewport = stageHeight > 0 && stageHeight <= document.documentElement.clientHeight + 1
+        // The stage's 100svh minimum stays stable as the mobile browser bars move.
+        const viewportHeight = Number.parseFloat(getComputedStyle(stage).minHeight)
+        const fitsViewport = stageHeight > 0 && stageHeight <= viewportHeight + 1
         if (fitsViewport) {
           motionContext ??= gsap.context(startMotion, root)
         } else if (motionContext) {

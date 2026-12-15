@@ -1,5 +1,4 @@
-import { useState, useCallback } from 'react'
-import { Loader } from './components/sections/Loader'
+import { usePageScroll } from './lib/scroll'
 import { Header } from './components/layout/Header'
 import { Hero } from './components/sections/Hero'
 import { TechMarquee } from './components/sections/TechMarquee'
@@ -14,24 +13,16 @@ import { Differentials } from './components/sections/Differentials'
 import { Timeline } from './components/sections/Timeline'
 import { Contact } from './components/sections/Contact'
 import { Footer } from './components/layout/Footer'
-import { ScrollProgress } from './components/layout/ScrollProgress'
-import { NoiseOverlay } from './components/layout/NoiseOverlay'
+import '@fontsource-variable/geist'
+import './phase-one.css'
 
 export default function App() {
-  const [isLoading, setIsLoading] = useState(true)
-
-  const handleLoaderComplete = useCallback(() => {
-    setIsLoading(false)
-  }, [])
+  usePageScroll()
 
   return (
-    <>
-      {isLoading && <Loader onComplete={handleLoaderComplete} />}
-      <div className="relative min-h-screen bg-[#09090b] text-[#fafafa] selection:bg-brand-400 selection:text-[#09090b]">
-        <NoiseOverlay />
-        <ScrollProgress />
+      <div className="phase-site relative min-h-screen text-[#fafafa]">
         <Header />
-        <main id="main-content">
+        <main id="main-content" tabIndex={-1}>
           <Hero />
           <TechMarquee />
           <About />
@@ -47,6 +38,5 @@ export default function App() {
         </main>
         <Footer />
       </div>
-    </>
   )
 }

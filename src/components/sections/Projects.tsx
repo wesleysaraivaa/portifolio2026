@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ExternalLink } from 'lucide-react'
 import { Github } from '@/components/ui/icons'
@@ -21,7 +21,6 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      {/* Barra estilo janela de navegador*/}
       <div className="flex items-center justify-between px-4 py-2.5 bg-[#18181b] border-b border-[#27272a] text-[#71717a] shrink-0">
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-[#3f3f46]" />
@@ -34,7 +33,6 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
         <span className="text-[10px] font-mono text-[#52525b] uppercase">{project.category}</span>
       </div>
 
-      {/* Container da Imagem*/}
       <div
         className={cn(
           'relative overflow-hidden bg-[#09090b]',
@@ -57,7 +55,6 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
           }}
         />
 
-        {/* Overlay */}
         <AnimatePresence>
           {hovered && (
             <motion.div
@@ -160,7 +157,6 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
 
 export function Projects() {
   const [filter, setFilter] = useState<string>('todos')
-  const ref = useRef(null)
 
   const filtered = filter === 'todos'
     ? projects
@@ -171,7 +167,6 @@ export function Projects() {
       <div className="max-w-7xl mx-auto px-4 md:px-6">
         <SectionHeader index="04" title="PROJETOS" className="mb-10" />
 
-        {/* Filtros */}
         <div
           className="flex flex-wrap gap-2 mb-12"
           role="group"
@@ -197,7 +192,6 @@ export function Projects() {
         <AnimatePresence mode="wait">
           <motion.div
             key={filter}
-            ref={ref}
             variants={staggerContainer}
             initial="hidden"
             animate="visible"

@@ -1,4 +1,4 @@
-export interface SocialLink {
+interface SocialLink {
   id: string
   label: string
   url: string
@@ -28,7 +28,6 @@ export const socialLinks: SocialLink[] = [
 
 export const contactInfo = {
   email: 'uniwersotech@gmail.com',
-  whatsapp: 'Contato via e-mail ou redes sociais',
   location: 'Ubajara, Ceará',
   availability: 'Disponível para oportunidades e projetos freelance',
 }

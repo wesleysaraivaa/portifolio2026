@@ -2,7 +2,7 @@ export function NoiseOverlay() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[1] select-none"
+      className="pointer-events-none fixed inset-0 z-1 select-none"
       style={{ mixBlendMode: 'overlay', opacity: 0.03 }}
     >
       <svg

@@ -99,7 +99,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
             </span>
             <button
               onClick={onClose}
-              className="size-11 flex items-center justify-center border border-[#3f3f46] text-[#fafafa] hover:border-[#3f3f46] hover:bg-white/[0.04] transition-colors duration-200"
+              className="size-11 flex items-center justify-center border border-[#3f3f46] text-[#fafafa] hover:border-[#3f3f46] hover:bg-white/4 transition-colors duration-200"
               aria-label="Fechar menu"
             >
               <X size={20} />

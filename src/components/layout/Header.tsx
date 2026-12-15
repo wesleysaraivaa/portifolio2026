@@ -161,7 +161,7 @@ export function Header() {
             </button>
             <button
               onClick={() => setMenuOpen(true)}
-              className="lg:hidden size-10 flex items-center justify-center border border-[#3f3f46] text-[#fafafa] hover:border-[#3f3f46] hover:bg-white/[0.04] transition-colors duration-200"
+              className="lg:hidden size-10 flex items-center justify-center border border-[#3f3f46] text-[#fafafa] hover:border-[#3f3f46] hover:bg-white/4 transition-colors duration-200"
               aria-label="Abrir menu"
               aria-expanded={menuOpen}
             >

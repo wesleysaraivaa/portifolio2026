@@ -30,7 +30,7 @@ export function Availability() {
   return (
     <section
       id="disponibilidade"
-      className="relative py-24 md:py-32 bg-[#0b1220] border-y border-[#101f33] overflow-hidden"
+      className="relative py-24 md:py-32 bg-[#0b1220] border-y border-brand-900 overflow-hidden"
       aria-label="Disponibilidade profissional"
     >
       <div
@@ -42,7 +42,7 @@ export function Availability() {
         </span>
       </div>
 
-      <div className="absolute top-0 left-0 right-0 border-b border-[#101f33] py-3 overflow-hidden">
+      <div className="absolute top-0 left-0 right-0 border-b border-brand-900 py-3 overflow-hidden">
         <ul className="sr-only">
           {marqueeItems.map((item) => <li key={item}>{item}</li>)}
         </ul>

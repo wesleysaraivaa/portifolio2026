@@ -1,213 +1,227 @@
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { ExternalLink } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { useGSAP } from '@gsap/react'
+import { gsap } from 'gsap'
+import { ArrowUpRight } from 'lucide-react'
 import { Github } from '@/components/ui/icons'
 import { projects, projectCategories, type Project } from '@/data/projects'
-import { staggerContainer, staggerItem } from '@/lib/animations'
 import { cn } from '@/lib/utils'
-import { SectionHeader } from '@/components/shared/SectionHeader'
 
-function ProjectCard({ project, index }: { project: Project; index: number }) {
-  const [hovered, setHovered] = useState(false)
-  const isSecondProject = index === 1
+type Filter = typeof projectCategories[number]['value']
+
+const categoryNames: Record<Project['category'], string> = {
+  site: 'Site',
+  sistema: 'Sistema',
+  estudo: 'Estudo',
+  consultoria: 'Consultoria',
+}
+
+function ProjectCard({ project, featured }: { project: Project; featured: boolean }) {
+  const { title, category, year, image, fullDescription, technologies, projectUrl, repositoryUrl } = project
 
   return (
-    <motion.article
-      variants={staggerItem}
+    <article
       className={cn(
-        'group card relative bg-[#121214] overflow-hidden flex flex-col h-full',
-        index === 0 && 'md:col-span-2'
+        'group relative isolate grid min-w-0 content-start gap-5 min-[640px]:gap-6',
+        'motion-safe:starting:opacity-0 motion-safe:transition-opacity motion-safe:duration-300',
+        featured && 'sm:col-span-2 min-[901px]:grid-cols-[1.55fr_1fr] min-[901px]:items-center min-[901px]:gap-[4vw]',
       )}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
     >
-      <div className="flex items-center justify-between px-4 py-2.5 bg-[#18181b] border-b border-[#27272a] text-[#71717a] shrink-0">
-        <div className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#3f3f46]" />
-          <span className="w-2.5 h-2.5 rounded-full bg-[#3f3f46]" />
-          <span className="w-2.5 h-2.5 rounded-full bg-[#3f3f46]" />
-        </div>
-        <span className="text-[11px] font-mono tracking-wider text-[#71717a] truncate max-w-50">
-          {project.slug}.app
-        </span>
-        <span className="text-[10px] font-mono text-[#52525b] uppercase">{project.category}</span>
-      </div>
-
       <div
         className={cn(
-          'relative overflow-hidden bg-[#09090b]',
-          isSecondProject ? 'aspect-16/10 md:aspect-auto md:flex-1 shrink-0 md:shrink' : 'aspect-16/10 shrink-0'
+          'relative isolate aspect-[1.6] rounded-lg bg-[#10141b]',
+          project.preview === 'gameboy' && 'max-sm:aspect-[1.2]',
+          'shadow-[0_16px_36px_-12px_#000b] ring-1 ring-[#d6e6ff]/12',
+          'after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_1px_0_#ffffff1a]',
+          'motion-safe:transition-shadow motion-safe:duration-500 group-hover:shadow-[0_20px_42px_-10px_#000c]',
         )}
       >
         <img
-          src={project.image}
-          alt={`Captura de tela do projeto ${project.title}`}
-          className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+          src={image}
+          alt=""
+          aria-hidden="true"
           loading="lazy"
-          width={800}
-          height={500}
-          onError={(e) => {
-            const target = e.target as HTMLImageElement
-            target.style.display = 'none'
-            if (target.parentElement) {
-              target.parentElement.style.background = '#18181b'
-            }
-          }}
-        />
-
-        <AnimatePresence>
-          {hovered && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="absolute inset-0 bg-linear-to-t from-[#09090b] via-[#09090b]/70 to-transparent backdrop-blur-[2px] flex items-center justify-center gap-3 p-4"
-              aria-hidden="true"
-            >
-              <a
-                href={project.projectUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 h-10 px-4 bg-brand-400 hover:bg-brand-300 text-[#09090b] text-xs font-bold uppercase tracking-widest transition-colors"
-                onClick={(e) => e.stopPropagation()}
-                aria-label={`Ver projeto ${project.title} ao vivo`}
-                tabIndex={hovered ? 0 : -1}
-              >
-                <ExternalLink size={13} />
-                VER PROJETO
-              </a>
-              {project.repositoryUrl && (
-                <a
-                  href={project.repositoryUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 h-10 px-3.5 border border-white/30 bg-black/40 hover:bg-white hover:text-black text-white text-xs font-bold uppercase tracking-widest transition-all"
-                  onClick={(e) => e.stopPropagation()}
-                  aria-label={`Ver código do projeto ${project.title} no GitHub`}
-                  tabIndex={hovered ? 0 : -1}
-                >
-                  <Github size={13} />
-                  CÓDIGO
-                </a>
-              )}
-            </motion.div>
+          decoding="async"
+          className={cn(
+            'pointer-events-none absolute inset-0 -z-1 size-full scale-115 object-cover opacity-25 blur-3xl',
+            'motion-safe:transition-opacity motion-safe:duration-700 group-hover:opacity-35 group-focus-within:opacity-35',
           )}
-        </AnimatePresence>
+        />
+        <div className="absolute inset-0 overflow-hidden rounded-[inherit] drop-shadow-[0_10px_16px_#0006]">
+          <img
+            src={image}
+            alt={`Captura de tela de ${title}`}
+            loading="lazy"
+            decoding="async"
+            className={cn(
+              'absolute inset-0 m-auto max-h-full max-w-full rounded-md',
+              'motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-(--signal-ease)',
+              'motion-safe:group-hover:scale-[1.025] motion-safe:group-focus-within:scale-[1.025]',
+              project.preview === 'gameboy' && [
+                'h-full scale-110 motion-safe:group-hover:scale-[1.13] motion-safe:group-focus-within:scale-[1.13]',
+                '[clip-path:inset(8.5%_8.7%_13%_round_6%_6%_11%_6%/3%_3%_6%_3%)]',
+              ],
+            )}
+            onError={(event) => { event.currentTarget.hidden = true }}
+          />
+        </div>
       </div>
 
-      <div
-        className={cn(
-          'p-5 md:p-6 border-t border-[#27272a] bg-[#18181b] flex flex-col justify-between',
-          isSecondProject ? 'md:flex-none' : 'flex-1'
-        )}
-      >
-        <div>
-          <div className="flex items-start justify-between gap-4 mb-2">
-            <h3 className="text-lg md:text-base font-semibold tracking-[-0.01em] text-[#fafafa] leading-tight">
-              {project.title}
-            </h3>
-            <span className="text-xs font-mono text-[#71717a] shrink-0">{project.year}</span>
-          </div>
-
-          <p className="text-sm md:text-base text-[#a1a1aa] mb-4 leading-relaxed line-clamp-3">
-            {project.fullDescription}
-          </p>
-
-          <div className="flex flex-wrap gap-1.5">
-            {project.technologies.slice(0, 4).map((tech) => (
-              <span
-                key={tech}
-                className="text-[10px] font-mono uppercase tracking-wider text-brand-300 bg-brand-900/40 border border-brand-900 px-2 py-0.5"
-              >
-                {tech}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-4 mt-5 pt-3 border-t border-[#27272a]/80">
+      <div>
+        <p className="flex items-center gap-2.5 text-[13px] text-(--signal-muted)">
+          <span className="text-(--signal-blue)">{categoryNames[category]}</span>
+          <span className="h-px w-5 bg-(--signal-line)" aria-hidden="true" />
+          {year}
+        </p>
+        <h3
+          className={cn(
+            'mt-2 text-[clamp(1.25rem,2.1vw,1.75rem)] leading-tight font-medium tracking-[-0.035em] text-balance',
+            featured && 'min-[640px]:text-3xl min-[901px]:text-[clamp(1.75rem,2.6vw,2.75rem)] min-[901px]:leading-[1.12]',
+          )}
+        >
+          {title}
+        </h3>
+        <p className="mt-3 max-w-prose text-sm leading-relaxed text-pretty text-(--signal-muted) lg:text-base">
+          {fullDescription}
+        </p>
+        <ul aria-label="Tecnologias" className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-[#c6ceda]">
+          {technologies.map((tech) => <li key={tech}>{tech}</li>)}
+        </ul>
+        <div className="mt-4 flex items-center gap-6 text-sm font-medium">
           <a
-            href={project.projectUrl}
+            href={projectUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-brand-400 hover:text-brand-300 transition-colors focus-visible:outline-2 focus-visible:outline-brand-400"
-            aria-label={`Ver projeto ${project.title} ao vivo`}
+            aria-label={`Ver projeto ${title}`}
+            className={cn(
+              'flex min-h-11 items-center gap-2 text-(--signal-ink) group-hover:text-(--signal-blue)',
+              'after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-6 focus-visible:after:outline-(--signal-blue)',
+              'motion-safe:transition-colors motion-safe:duration-200',
+            )}
           >
-            <ExternalLink size={12} />
-            VER
+            Ver projeto
+            <ArrowUpRight
+              aria-hidden="true"
+              size={17}
+              className="motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+            />
           </a>
-          {project.repositoryUrl && (
+          {repositoryUrl && (
             <a
-              href={project.repositoryUrl}
+              href={repositoryUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-[#71717a] hover:text-[#fafafa] transition-colors focus-visible:outline-2 focus-visible:outline-brand-400"
-              aria-label={`Ver código do projeto ${project.title} no GitHub`}
+              aria-label={`GitHub de ${title}`}
+              className="relative flex min-h-11 items-center gap-2 text-(--signal-muted) hover:text-(--signal-ink) focus-visible:outline-(--signal-blue) motion-safe:transition-colors"
             >
-              <Github size={12} />
-              GITHUB
+              <Github size={16} aria-hidden="true" />
+              GitHub
             </a>
           )}
         </div>
       </div>
-    </motion.article>
+    </article>
   )
 }
 
 export function Projects() {
-  const [filter, setFilter] = useState<string>('todos')
+  const section = useRef<HTMLElement>(null)
+  const allProjects = useRef<HTMLButtonElement>(null)
+  const [filter, setFilter] = useState<Filter>('todos')
+  const filtered = filter === 'todos' ? projects : projects.filter((project) => project.category === filter)
 
-  const filtered = filter === 'todos'
-    ? projects
-    : projects.filter((p) => p.category === filter)
+  useGSAP(() => {
+    const media = gsap.matchMedia(section)
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.fromTo('.signal-grid', { yPercent: 3 }, {
+        yPercent: -3,
+        ease: 'none',
+        scrollTrigger: { trigger: section.current, start: 'top bottom', end: 'bottom top', scrub: .4 },
+      })
+    })
+    return () => media.revert()
+  }, { scope: section })
 
   return (
-    <section id="projetos" className="py-24 md:py-32 bg-[#09090b] relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 md:px-6">
-        <SectionHeader index="04" title="PROJETOS" className="mb-10" />
-
-        <div
-          className="flex flex-wrap gap-2 mb-12"
-          role="group"
-          aria-label="Filtrar projetos por categoria"
-        >
-          {projectCategories.map((cat) => (
-            <button
-              key={cat.value}
-              onClick={() => setFilter(cat.value)}
-              className={cn(
-                'h-9 px-4 text-xs font-mono cursor-pointer uppercase tracking-widest transition-all duration-200 border focus-visible:outline-2 focus-visible:outline-brand-400',
-                filter === cat.value
-                  ? 'bg-brand-400 border-brand-400 text-[#09090b]'
-                  : 'bg-[#18181b]/60 border-[#27272a] text-[#a1a1aa] hover:border-[#3f3f46] hover:text-[#fafafa]'
-              )}
-              aria-pressed={filter === cat.value}
-            >
-              {cat.label}
-            </button>
-          ))}
-        </div>
-
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={filter}
-            variants={staggerContainer}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr] gap-6 lg:gap-8"
-          >
-            {filtered.map((project, i) => (
-              <ProjectCard key={project.id} project={project} index={i} />
-            ))}
-          </motion.div>
-        </AnimatePresence>
-
-        {filtered.length === 0 && (
-          <p className="text-center text-[#a1a1aa] py-16 font-mono uppercase tracking-widest text-sm">
-            NENHUM PROJETO NESTA CATEGORIA
-          </p>
+    <section
+      id="projetos"
+      ref={section}
+      aria-labelledby="projects-title"
+      className={cn(
+        'relative isolate overflow-clip bg-[#09090b] font-[Geist_Variable,system-ui,sans-serif] text-(--signal-ink)',
+        'bg-[radial-gradient(ellipse_75%_640px_at_20%_400px,#1d3348,transparent),radial-gradient(ellipse_55%_600px_at_95%_500px,#5a3a294d,transparent),linear-gradient(180deg,#09090b,#0d1118_26%,#0b0d12_85%,#09090b)]',
+        'before:pointer-events-none before:absolute before:inset-0 before:-z-1',
+        'before:bg-[radial-gradient(ellipse_74%_30%_at_85%_65%,#1d2c3b,transparent),radial-gradient(ellipse_68%_24%_at_18%_86%,#182538,transparent)]',
+      )}
+    >
+      <div
+        aria-hidden="true"
+        className={cn(
+          'signal-grid inset-[-4%_0]!',
+          'mask-[linear-gradient(180deg,transparent_4%,#000_16%,#0008_55%,#000_84%,transparent_96%)]!',
         )}
+      />
+      <div className="mx-auto max-w-[1720px] px-(--signal-gutter) py-[clamp(48px,9vw,72px)] min-[901px]:py-[clamp(64px,7.5vw,120px)]">
+        <header className="mb-8 flex flex-col gap-5 md:mb-12 md:flex-row md:items-center md:justify-between">
+          <h2
+            id="projects-title"
+            className={cn(
+              'text-[clamp(2rem,6.5vw,3.25rem)] leading-[1.05] font-medium tracking-[-0.048em]',
+              'min-[901px]:text-[clamp(2.25rem,3.8vw,4rem)]',
+            )}
+          >
+            Projetos
+          </h2>
+          <div
+            role="group"
+            aria-label="Filtrar projetos por categoria"
+            className="flex flex-wrap justify-between gap-x-1 min-[400px]:justify-start min-[400px]:gap-x-5 sm:gap-x-7"
+          >
+            {projectCategories.map(({ value, label }) => (
+              <button
+                key={value}
+                ref={value === 'todos' ? allProjects : undefined}
+                type="button"
+                aria-pressed={filter === value}
+                aria-controls="project-list"
+                onClick={() => setFilter(value)}
+                className={cn(
+                  'relative min-h-11 min-w-8 cursor-pointer text-[13px] font-medium focus-visible:outline-(--signal-blue) min-[390px]:text-sm',
+                  'after:absolute after:inset-x-0 after:bottom-1 after:h-px after:bg-(--signal-blue)',
+                  'motion-safe:transition-colors motion-safe:after:transition-transform motion-safe:after:duration-300',
+                  filter === value ? 'text-(--signal-ink)' : 'text-(--signal-muted) after:scale-x-0 hover:text-(--signal-ink)',
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </header>
+        <p role="status" className="sr-only">
+          {filtered.length === 1 ? '1 projeto encontrado' : `${filtered.length} projetos encontrados`}
+        </p>
+        <div
+          id="project-list"
+          className="grid gap-y-12 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-16 lg:gap-x-[4vw] lg:gap-y-20"
+        >
+          {filtered.map((project, index) => (
+            <ProjectCard key={project.id} project={project} featured={index === 0} />
+          ))}
+          {filtered.length === 0 && (
+            <div className="py-12 text-center text-(--signal-muted) sm:col-span-2">
+              <p>Ainda não há projetos nesta categoria.</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setFilter('todos')
+                  allProjects.current?.focus()
+                }}
+                className="mt-2 min-h-11 cursor-pointer text-sm font-medium text-(--signal-blue) underline underline-offset-4"
+              >
+                Ver todos os projetos
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   )

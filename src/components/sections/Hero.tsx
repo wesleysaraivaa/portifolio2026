@@ -20,6 +20,7 @@ export function Hero() {
   return (
     <section id="inicio" className="signal-hero" ref={section} aria-labelledby="signal-title" data-phase={phase}>
       <div className="signal-stage">
+        <div className="signal-grid" aria-hidden="true" />
         <div className="signal-composition">
           <div className="signal-copy">
             <div className="signal-intro">

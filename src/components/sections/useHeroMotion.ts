@@ -134,6 +134,7 @@ export function useHeroMotion(
           setPhase(nextPhase)
         },
       }, 0)
+        .to('.signal-grid', { yPercent: -4, duration: 1, ease: 'none' }, 0)
         .to('[data-board-processor]', { x: 0, y: 0, duration: .195, ease: 'sine.inOut' }, .025)
         .from('[data-board-trace]', { strokeDashoffset: 1, duration: traceStart - assemblyEnd, ease: 'none' }, assemblyEnd)
         .to('.signal-outline', { opacity: 1, duration: .045, ease: 'sine.out' }, traceStart)

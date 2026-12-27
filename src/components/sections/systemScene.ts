@@ -22,20 +22,21 @@ export function mountSystemScene(host: HTMLElement) {
   const compact = window.matchMedia('(max-width: 760px)').matches
   let renderer: THREE.WebGLRenderer
   try {
-    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !compact, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true })
+    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true })
   } catch {
     return
   }
   renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.06
+  renderer.toneMappingExposure = .9
+  renderer.shadowMap.enabled = true
 
   const scene = new THREE.Scene()
   const camera = new THREE.PerspectiveCamera(36, 1, .1, 40)
   const studio = new RoomEnvironment()
   const generator = new THREE.PMREMGenerator(renderer)
-  const environment = generator.fromScene(studio, .18)
+  const environment = generator.fromScene(studio, .035)
   scene.environment = environment.texture
-  scene.environmentIntensity = .48
+  scene.environmentIntensity = .28
   studio.dispose()
   generator.dispose()
 
@@ -52,11 +53,11 @@ export function mountSystemScene(host: HTMLElement) {
   mask.minFilter = THREE.LinearMipmapLinearFilter
   mask.generateMipmaps = true
   mask.needsUpdate = true
-  const graphite = new THREE.MeshStandardMaterial({ color: 0x131615, roughness: .94, roughnessMap: mask, metalness: .11 })
-  const laminate = new THREE.MeshStandardMaterial({ color: 0x171918, roughness: .66, metalness: .15 })
-  const ceramic = new THREE.MeshStandardMaterial({ color: 0x383537, roughness: .52, metalness: .28 })
-  const nickel = new THREE.MeshPhysicalMaterial({ color: 0xa4a49c, roughness: .37, metalness: .87, anisotropy: .42, clearcoat: .17 })
-  const copper = new THREE.MeshStandardMaterial({ color: 0x9d674b, roughness: .43, metalness: .77 })
+  const graphite = new THREE.MeshStandardMaterial({ color: 0x101721, roughness: .94, roughnessMap: mask, metalness: .36 })
+  const laminate = new THREE.MeshStandardMaterial({ color: 0x11151c, roughness: .66, metalness: .35 })
+  const ceramic = new THREE.MeshStandardMaterial({ color: 0x242933, roughness: .52, metalness: .35 })
+  const nickel = new THREE.MeshPhysicalMaterial({ color: 0x929ba5, roughness: .47, metalness: .87, anisotropy: .42, clearcoat: .12 })
+  const copper = new THREE.MeshStandardMaterial({ color: 0xc78052, roughness: .45, metalness: .64 })
   const solder = new THREE.MeshStandardMaterial({ color: 0x696763, roughness: .45, metalness: .6 })
   const signal = new THREE.MeshBasicMaterial({ color: 0xfcc69f, transparent: true })
   const pulseMaterial = new THREE.MeshBasicMaterial({ color: 0xffddbf, transparent: true })
@@ -154,11 +155,11 @@ export function mountSystemScene(host: HTMLElement) {
     const y = .78 + Math.floor(i / 7) * .24
     add(board, solder, new THREE.RingGeometry(.022, .044, 12).translate(x, y, .032))
   }
-  function track(points: readonly (readonly [number, number])[], material: THREE.Material, radius: number, height: number) {
+  function track(points: readonly (readonly [number, number])[], material: THREE.Material, radius: number, height: number, group = board) {
     const vectors = points.map(([x, y]) => new THREE.Vector3(x, y, height))
     const path = new THREE.CurvePath<THREE.Vector3>()
     for (let i = 1; i < vectors.length; i += 1) path.add(new THREE.LineCurve3(vectors[i - 1], vectors[i]))
-    add(board, material, new THREE.TubeGeometry(path, points.length * 5, radius, 4, false))
+    add(group, material, new THREE.TubeGeometry(path, points.length * 5, radius, 4, false))
     return path
   }
   for (let i = 0; i < (compact ? 13 : 26); i += 1) {
@@ -176,6 +177,9 @@ export function mountSystemScene(host: HTMLElement) {
   const cpu = new THREE.Group()
   plate(cpu, ceramic, 1.27, 1.19, .08, .065)
   plate(cpu, nickel, 1.09, .99, .093, .10, .08)
+  // Engrave the same mark shown on the SVG processor.
+  track([[-.312, .168], [-.192, -.168], [-.072, .072], [.048, -.168], [.168, .168]], graphite, .017, .202, cpu)
+  track([[.12, .024], [.24, -.048], [.312, .12]], graphite, .017, .202, cpu)
   for (const side of [-1, 1]) box(cpu, solder, .42 * side, .43, .182, .15, .015, .006)
   const memory = new THREE.Group()
   for (const x of [-.22, .22]) {
@@ -199,7 +203,10 @@ export function mountSystemScene(host: HTMLElement) {
     for (const [material, pieces] of materials) {
       const expanded = pieces.map((piece) => piece.index ? piece.toNonIndexed() : piece)
       const merged = mergeGeometries(expanded)
-      group.add(new THREE.Mesh(merged, material))
+      const mesh = new THREE.Mesh(merged, material)
+      mesh.castShadow = group !== board
+      mesh.receiveShadow = true
+      group.add(mesh)
       expanded.forEach((geometry, index) => { if (geometry !== pieces[index]) geometry.dispose() })
       pieces.forEach((geometry) => geometry.dispose())
     }
@@ -209,11 +216,15 @@ export function mountSystemScene(host: HTMLElement) {
   const pulse = new THREE.Mesh(new THREE.SphereGeometry(.04, 12, 8), pulseMaterial)
   scene.add(pulse)
 
-  const key = new THREE.DirectionalLight(0xffead8, 2.9)
-  key.position.set(-2, 5, 6)
-  const rim = new THREE.DirectionalLight(0xe2e8ed, 1.65)
+  const key = new THREE.DirectionalLight(0xffead8, 2.4)
+  key.position.set(-3, 5, 6)
+  key.castShadow = true
+  key.shadow.mapSize.setScalar(compact ? 512 : 1024)
+  key.shadow.normalBias = .01
+  key.shadow.radius = 3
+  const rim = new THREE.DirectionalLight(0xa9caff, 1.65)
   rim.position.set(5, 1, 3)
-  scene.add(key, rim, new THREE.HemisphereLight(0xb8c3c4, 0x382b25, 1.1))
+  scene.add(key, rim, new THREE.HemisphereLight(0xb8c3c4, 0x382b25, .65))
   host.append(renderer.domElement)
 
   const eye = new THREE.Vector3()
@@ -234,11 +245,13 @@ export function mountSystemScene(host: HTMLElement) {
     eye.set(...first.eye).lerp(endpoint.set(...last.eye), move)
     target.set(...first.target).lerp(endpoint.set(...last.target), move)
     // The canvas now fills the visual column. Keep the shot angles as we recenter them.
-    eye.x -= target.x * .80
-    target.x *= .20
-    eye.z += .6 + Math.max(0, 1.7 - aspect) * 4.8
+    const shift = .36 * (1 - smooth(value, .5, .83))
+    eye.x += shift - target.x * .95
+    target.x = shift + target.x * .05
+    eye.z += 1.9 + Math.max(0, 1.7 - aspect) * 5.6
     camera.position.copy(eye)
     camera.lookAt(target)
+    camera.rotateZ(-.1 * (1 - smooth(value, .6, .83)))
     camera.updateMatrixWorld()
 
     const cpuLift = 1 - smooth(value, .03, .30)
@@ -264,7 +277,7 @@ export function mountSystemScene(host: HTMLElement) {
     pulse.visible = ignition > 0 && ignition < 1
     pulseMaterial.opacity = Math.sin(ignition * Math.PI)
     route.getPoint(ignition, pulse.position)
-    key.intensity = 2.9 + ignition * .36
+    key.intensity = 2.4 + ignition * .36
     renderer.render(scene, camera)
   }
   function resize() {
@@ -303,6 +316,7 @@ export function mountSystemScene(host: HTMLElement) {
       scene.traverse((item) => { if (item instanceof THREE.Mesh) item.geometry.dispose() })
       for (const material of [graphite, laminate, ceramic, nickel, copper, solder, signal, pulseMaterial]) material.dispose()
       environment.dispose()
+      key.shadow.dispose()
       mask.dispose()
       renderer.dispose()
       renderer.domElement.remove()

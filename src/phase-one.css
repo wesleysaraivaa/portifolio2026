@@ -91,18 +91,21 @@ html:has(.phase-menu[open]) { overflow-y: hidden; }
   position: relative;
   isolation: isolate;
   min-height: 100svh;
-  background: linear-gradient(108deg, #0d1015 0 44%, #151a20 78%, #191f26);
+  overflow: clip;
+  background:
+    radial-gradient(ellipse at 76% 44%, #25303e 0%, transparent 48%),
+    radial-gradient(ellipse at 8% 32%, #121923, transparent 44%),
+    linear-gradient(165deg, #0b0e13 45%, #10141a 80%, #090b10);
 }
-.signal-stage::before {
-  content: "";
+.signal-grid {
   position: absolute;
   z-index: -1;
-  inset: 0 0 0 48%;
+  inset: -5% 0 0;
   background:
-    linear-gradient(90deg, rgb(239 242 247 / 4%) 1px, transparent 1px),
-    linear-gradient(rgb(239 242 247 / 4%) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: linear-gradient(105deg, transparent 10%, #000 52%, #000 72%, transparent);
+    linear-gradient(90deg, rgb(187 206 233 / 7%) 1px, transparent 1px),
+    linear-gradient(rgb(187 206 233 / 7%) 1px, transparent 1px);
+  background-size: clamp(38px, 4vw, 72px) clamp(38px, 4vw, 72px);
+  mask-image: radial-gradient(ellipse 48% 57% at 76% 51%, #000 5%, transparent 100%);
   pointer-events: none;
 }
 .signal-hero[data-motion="on"] { min-height: 212svh; }
@@ -120,7 +123,7 @@ html:has(.phase-menu[open]) { overflow-y: hidden; }
   padding: calc(var(--signal-header) + 24px) var(--signal-gutter) 0;
 }
 
-.signal-copy { display: grid; justify-items: start; gap: 24px; }
+.signal-copy { display: grid; justify-items: start; gap: 30px; }
 @media (prefers-reduced-motion: no-preference) {
   .signal-copy { animation: signal-intro-in 440ms var(--signal-ease) both; }
 }
@@ -130,55 +133,81 @@ html:has(.phase-menu[open]) { overflow-y: hidden; }
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 12px;
-  margin-bottom: 16px;
+  margin-bottom: 20px;
   font-size: 14px;
   font-weight: 500;
 }
 .signal-author span { display: inline-flex; align-items: center; gap: 8px; color: var(--signal-muted); font-size: 13px; font-weight: 400; }
-.signal-author span::before { content: ""; width: 12px; height: 1px; background: currentColor; opacity: .55; }
+.signal-author span::before { content: ""; width: 24px; height: 1px; background: var(--signal-blue); opacity: .75; }
 .signal-intro h1 {
-  max-width: 19ch;
-  font-size: clamp(2rem, 3.7vw, 4.5rem);
-  line-height: 1.08;
+  font-size: clamp(2rem, 5.1vw, 5.25rem);
+  line-height: 1.02;
   font-weight: 500;
-  letter-spacing: -.038em;
+  letter-spacing: -.052em;
   text-wrap: balance;
 }
 .signal-description {
-  max-width: 39ch;
-  margin-top: 16px;
-  color: var(--signal-muted);
-  font-size: clamp(.9375rem, 1.2vw, 1.125rem);
+  max-width: 38ch;
+  margin-top: 22px;
+  color: #b5becb;
+  font-size: clamp(.9375rem, 1.26vw, 1.1875rem);
   line-height: 1.6;
 }
-.signal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.signal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; }
 .signal-main-action, .signal-secondary, .signal-next { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; font-weight: 500; }
 .signal-main-action {
-  padding-inline: 16px;
+  padding-inline: 20px;
+  gap: 14px;
+  min-height: 48px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--signal-ink);
   color: var(--signal-bg);
-  transition: background-color 160ms var(--signal-ease), border-color 240ms var(--signal-ease), transform 160ms var(--signal-ease);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 24%);
+  transition: background-color 200ms, box-shadow 240ms, transform 240ms var(--signal-ease);
 }
-.signal-hero[data-phase="interface"] .signal-main-action { border-color: #996047; }
-.signal-main-action:hover { background: #d9dee5; }
+.signal-main-action:is(:hover, :focus-visible) {
+  background: #fff;
+  box-shadow: 0 9px 24px rgb(0 0 0 / 36%);
+  transform: translateY(-2px);
+}
 .signal-main-action:active { transform: scale(.98); }
-.signal-secondary, .signal-next { transition: color 160ms var(--signal-ease); }
-.signal-secondary { text-decoration: underline; text-underline-offset: 4px; }
-.signal-secondary:hover, .signal-next:hover { color: var(--signal-muted); }
+.signal-secondary, .signal-next { transition: color 200ms, text-decoration-color 200ms; }
+.signal-secondary { text-decoration: underline; text-underline-offset: 6px; text-decoration-color: #76818e; }
+.signal-secondary:is(:hover, :focus-visible), .signal-next:is(:hover, :focus-visible) { color: var(--signal-blue); text-decoration-color: currentColor; }
+.signal-hero :is(a, button) svg { transition: transform 280ms var(--signal-ease); }
+.signal-main-action:is(:hover, :focus-visible) svg { transform: translate(2px, -2px); }
+.signal-next:is(:hover, :focus-visible) svg { transform: translateY(3px); }
 
 .signal-visual {
   position: relative;
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   isolation: isolate;
-  container-type: inline-size;
+  container-type: size;
   width: 100%;
   aspect-ratio: 4 / 3;
   min-height: clamp(240px, 24vw, 308px);
   max-height: min(66svh, 592px);
-  overflow: hidden;
+}
+.signal-visual::before, .signal-visual::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+.signal-visual::before {
+  inset: -12% -8%;
+  background:
+    radial-gradient(ellipse at 32% 40%, rgb(114 164 220 / 19%), transparent 48%),
+    radial-gradient(ellipse at 68% 58%, rgb(213 126 74 / 20%), transparent 50%);
+  mask-image: radial-gradient(ellipse closest-side, #000 45%, transparent 100%);
+  transition: opacity 600ms var(--signal-ease);
+}
+.signal-visual::after {
+  inset: 54% 2% -5% 6%;
+  background: radial-gradient(ellipse, rgb(0 0 0 / 75%), transparent 69%);
+  transform: rotate(-11deg);
 }
 .signal-visual > :is(.signal-hardware, .signal-interface, .signal-stage-label) { grid-area: 1 / 1; }
 .signal-stage-label {
@@ -195,7 +224,7 @@ html:has(.phase-menu[open]) { overflow-y: hidden; }
   line-height: 16px;
   pointer-events: none;
 }
-.signal-stage-label span { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--system-accent); }
+.signal-stage-label span { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--system-accent); box-shadow: 0 0 9px #e9af8770; }
 
 .signal-hardware {
   position: relative;
@@ -204,14 +233,21 @@ html:has(.phase-menu[open]) { overflow-y: hidden; }
   width: 100%;
   height: 100%;
   opacity: 1;
+  filter: drop-shadow(0 12px 10px rgb(0 0 0 / 40%));
 }
 .signal-board, .signal-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .signal-board { padding: 12px; opacity: 1; transition: opacity 240ms var(--signal-ease); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .signal-visual::before { opacity: .75; }
+  .signal-visual:hover::before { opacity: 1; }
+  .signal-hardware { transition: filter 600ms var(--signal-ease); }
+  .signal-visual:hover .signal-hardware { filter: drop-shadow(0 16px 14px rgb(0 0 0 / 55%)); }
+}
 .signal-canvas { opacity: 0; transition: opacity 240ms var(--signal-ease); }
 .signal-canvas canvas { display: block; width: 100%; height: 100%; }
 .signal-canvas[data-ready] { opacity: 1; }
 .signal-canvas[data-ready] + .signal-board { opacity: 0; }
-.signal-board-trace { stroke-dasharray: 1; }
+.signal-board-trace { stroke-dasharray: 1; filter: drop-shadow(0 0 4px #ff9d55); }
 .signal-hero:not([data-motion="on"]) .signal-hardware { transition: opacity 240ms var(--signal-ease); }
 .signal-hero:not([data-motion="on"])[data-phase="interface"] .signal-hardware { opacity: 0; }
 
@@ -238,14 +274,14 @@ html:has(.phase-menu[open]) { overflow-y: hidden; }
   display: grid;
   container-type: inline-size;
   grid-template-rows: 18% 62%;
-  width: min(calc(100% - 32px), 532px);
+  width: min(calc(100% - 24px), 518px, calc(160cqh - 84px));
   aspect-ratio: 16 / 10;
-  max-height: min(324px, calc(100% - 52px));
   margin-top: 24px;
   overflow: hidden;
   border: 1px solid rgb(239 242 247 / 18%);
   border-radius: 12px;
-  background: #1d242b;
+  background: linear-gradient(135deg, #2b3642, #181d25 65%);
+  box-shadow: 0 22px 48px rgb(0 0 0 / 34%), inset 0 1px 0 #ffffff12;
   opacity: 0;
   visibility: hidden;
   transition: opacity 280ms var(--signal-ease), visibility 280ms;
@@ -299,7 +335,7 @@ html:has(.phase-menu[open]) { overflow-y: hidden; }
 .signal-window-headline {
   align-self: center;
   color: var(--signal-ink);
-  font-size: clamp(1.125rem, 6.8cqi, 2.5rem);
+  font-size: clamp(1rem, 6.8cqi, 2.5rem);
   font-weight: 500;
   line-height: 1.04;
   letter-spacing: -.025em;
@@ -347,12 +383,14 @@ html:has(.phase-menu[open]) { overflow-y: hidden; }
   cursor: pointer;
   transition: color 160ms var(--signal-ease);
 }
-.signal-preview-action:hover { color: var(--signal-ink); }
+.signal-preview-action:is(:hover, :focus-visible) { color: var(--system-accent); }
+.signal-preview-action:is(:hover, :focus-visible) svg { transform: translateX(3px); }
 .signal-preview-action[aria-expanded="true"] svg { transform: rotate(180deg); }
+.signal-preview-action[aria-expanded="true"]:is(:hover, :focus-visible) svg { transform: translateX(-3px) rotate(180deg); }
 
 .signal-dock {
   grid-column: 1 / -1;
-  min-height: 52px;
+  min-height: 64px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
@@ -366,54 +404,62 @@ html:has(.phase-menu[open]) { overflow-y: hidden; }
 .signal-progress i { display: block; height: 100%; transform-origin: left; background: var(--system-accent); }
 .signal-hero .signal-preview-action:focus-visible { outline-color: var(--system-accent); }
 
-@media (max-width: 719px), (max-width: 860px) and (orientation: portrait) {
-  .signal-stage { background: linear-gradient(158deg, #0d1015 0 37%, #151a20 70%, #191f26); }
-  .signal-stage::before {
-    inset: 38% 0 0;
+@media (max-width: 820px) {
+  .signal-actions { column-gap: 12px; }
+  .signal-main-action { padding-inline: 12px; gap: 8px; }
+}
+
+@media (max-width: 699px), (max-width: 860px) and (max-aspect-ratio: 9/10) {
+  .signal-stage { background: radial-gradient(ellipse at 50% 65%, #25303e, transparent 53%), linear-gradient(160deg, #121923, #090b10 65%); }
+  .signal-grid {
+    inset: 24% 0 0;
     background-size: 40px 40px;
-    mask-image: linear-gradient(163deg, transparent 12%, #000 56%, transparent);
+    mask-image: radial-gradient(ellipse 72% 50% at 50% 54%, #000, transparent);
   }
   .signal-hero[data-motion="on"] { min-height: 184svh; }
   .signal-composition {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(min-content, 1fr) auto;
+    grid-template-rows: minmax(min-content, 1fr) auto auto;
     gap: 16px;
     padding-top: calc(var(--signal-header) + 20px);
   }
-  .signal-copy { gap: 16px; }
-  .signal-author { margin-bottom: 8px; }
-  .signal-intro h1 { font-size: clamp(2rem, 7.5vw, 3.5rem); }
+  .signal-copy { gap: 18px; }
+  .signal-author { margin-bottom: 12px; }
+  .signal-intro h1 { font-size: clamp(2rem, 8.4vw, 3.75rem); }
   .signal-description { margin-top: 12px; line-height: 1.5; }
   .signal-visual {
     justify-self: center;
     width: min(100%, 656px);
-    min-height: clamp(192px, 29svh, 260px);
-    max-height: clamp(224px, 42svh, 388px);
+    min-height: 192px;
+    max-height: clamp(192px, min(43svh, 100svh - 490px), 460px);
+    margin-bottom: clamp(0px, 100svh - 770px, 5svh);
   }
   .signal-stage-label { margin: 12px; }
   .signal-window-feature { gap: 8px; padding-block: 8px; }
-  .signal-dock { position: relative; grid-template-columns: minmax(0, 1fr) auto; }
+  .signal-dock { position: relative; grid-template-columns: minmax(0, 1fr) auto; min-height: 52px; }
   .signal-progress { position: absolute; inset: -1px 0 auto; grid-area: auto; pointer-events: none; }
   .signal-progress span { display: none; }
   .signal-progress b { width: 100%; height: 1px; }
   .signal-next { grid-area: 1 / 2; font-size: 12px; }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 480px) {
   .signal-copy { gap: 12px; }
-  .signal-intro h1 { font-size: clamp(1.75rem, 8.4vw, 2.125rem); }
-  .signal-actions { column-gap: 12px; }
-  .signal-interface { width: calc(100% - 24px); }
+  .signal-intro h1 { font-size: clamp(1.75rem, 10.5vw, 2.75rem); }
+  .signal-actions { column-gap: 18px; }
 }
 
-@media (max-width: 420px) and (max-height: 620px) {
+@media (max-width: 540px) and (max-height: 700px) {
   .signal-composition { gap: 12px; padding-top: calc(var(--signal-header) + 12px); }
-  .signal-visual { max-height: clamp(192px, 34svh, 224px); }
+  .signal-author { margin-bottom: 8px; }
+  .signal-intro h1 { font-size: clamp(1.75rem, 8.6vw, 2.5rem); }
+  .signal-visual { max-height: clamp(192px, 36svh, 248px); margin-bottom: 0; }
+  .signal-main-action { min-height: 44px; }
   .signal-dock { min-height: 44px; }
 }
 
-@media (min-width: 640px) and (max-height: 620px) and (orientation: landscape) {
-  .signal-stage::before { inset: 0 0 0 48%; }
+@media (min-width: 560px) and (max-height: 620px) and (orientation: landscape) {
+  .signal-grid { inset: -5% 0 0 48%; }
   .signal-composition {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: minmax(min-content, 1fr) auto;
@@ -424,10 +470,18 @@ html:has(.phase-menu[open]) { overflow-y: hidden; }
   .signal-author { margin-bottom: 8px; }
   .signal-description { margin-top: 8px; line-height: 1.4; }
   .signal-intro h1 { font-size: clamp(1.75rem, 3.4vw, 3.5rem); }
-  .signal-visual { min-height: 192px; max-height: clamp(192px, 56svh, 328px); }
+  .signal-visual { min-height: 192px; max-height: clamp(192px, 56svh, 328px); margin-bottom: 0; }
+  .signal-main-action { min-height: 44px; }
   .signal-stage-label { margin: 8px; }
-  .signal-interface { width: min(calc(100% - 24px), 66svh, 440px); margin-top: 16px; }
+  .signal-interface { margin-top: 16px; }
   .signal-dock { min-height: 44px; }
+}
+
+@media (max-height: 430px) and (orientation: landscape) {
+  .signal-composition { gap: 8px 20px; }
+  .signal-copy { gap: 8px; }
+  .signal-author { margin-bottom: 6px; }
+  .signal-description { font-size: .875rem; }
 }
 
 @media (max-width: 960px) {

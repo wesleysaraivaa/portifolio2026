@@ -8,9 +8,7 @@ import { Services } from './components/sections/Services'
 import { Projects } from './components/sections/Projects'
 import { Availability } from './components/sections/Availability'
 import { Education } from './components/sections/Education'
-import { Process } from './components/sections/Process'
 import { Differentials } from './components/sections/Differentials'
-import { Timeline } from './components/sections/Timeline'
 import { Contact } from './components/sections/Contact'
 import { Footer } from './components/layout/Footer'
 import '@fontsource-variable/geist'
@@ -31,9 +29,7 @@ export default function App() {
           <Projects />
           <Availability />
           <Education />
-          <Process />
           <Differentials />
-          <Timeline />
           <Contact />
         </main>
         <Footer />

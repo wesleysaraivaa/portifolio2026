@@ -23,8 +23,11 @@ export function Header() {
   }, [])
 
   useGSAP(() => {
+    const main = document.querySelector('main')
+    if (!main) return
+
     const destinations = new Set(navigationItems.flatMap(({ href, children }) => [href, ...(children ?? []).map((child) => child.href)]))
-    const sections = Array.from(document.querySelectorAll<HTMLElement>('main section[id]'))
+    const sections = Array.from(main.querySelectorAll<HTMLElement>('section[id]'))
       .filter((section) => destinations.has('#' + section.id))
     let positions: number[] = []
     let current = ''
@@ -43,7 +46,7 @@ export function Header() {
       }
       progress.current?.setAttribute('stroke-dashoffset', String(1 - trigger.progress))
     }
-    ScrollTrigger.create({
+    const trigger = ScrollTrigger.create({
       start: 0,
       end: 'max',
       onUpdate: update,
@@ -53,6 +56,11 @@ export function Header() {
         update(trigger)
       },
     })
+
+    // The hero can change the height of the page after the header has measured the sections.
+    const observer = new ResizeObserver(() => trigger.refresh())
+    observer.observe(main)
+    return () => observer.disconnect()
   }, { scope: header })
 
   return (

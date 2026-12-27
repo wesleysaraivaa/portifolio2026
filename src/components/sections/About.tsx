@@ -1,20 +1,10 @@
 import { useRef } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from 'gsap'
-import { ArrowRight, Building2, Code, Headphones, MapPin, Monitor, Store } from 'lucide-react'
+import { MapPin } from 'lucide-react'
+import { experiences } from '@/data/experiences'
 import { contactInfo } from '@/data/socialLinks'
-import { followSection } from '@/lib/navigation'
 import { cn } from '@/lib/utils'
-
-const roles = [
-  { icon: Code, label: 'Desenvolvedor Web' },
-  { icon: Monitor, label: 'Técnico em Informática' },
-  { icon: Headphones, label: 'Suporte Técnico' },
-  { icon: Store, label: 'Freelancer' },
-  { icon: Building2, label: 'UniwersoTech' },
-]
-
-const iconTransition = 'motion-safe:transition-transform duration-280 ease-(--signal-ease)'
 
 export function About() {
   const section = useRef<HTMLElement>(null)
@@ -134,68 +124,42 @@ export function About() {
           )}
         >
           <p>
-            Desde a infância, minha curiosidade pelo funcionamento das coisas me levou a desmontar
-            eletrônicos, explorar computadores e absorver tudo que a tecnologia oferecia. Esse interesse
-            natural se transformou em caminho profissional quando ingressei no curso técnico em informática
-            — três anos que foram fundamentais para expandir meu conhecimento técnico.
+            Desde criança, eu desmontava eletrônicos para entender como funcionavam.
+            Essa curiosidade me levou à informática e, mais tarde, ao desenvolvimento web.
           </p>
           <p className="mt-[1em]">
-            Sou formado em Análise e Desenvolvimento de Sistemas e atuo com desenvolvimento web,
-            suporte técnico, manutenção de computadores. Ao longo da trajetória,
-            trabalhei como professor de informática, técnico e vendedor, o que me deu uma visão
-            ampla sobre tecnologia e negócios.
+            Trabalhei como professor de informática, técnico e vendedor. O contato com clientes
+            e a experiência com sistemas ERP me ajudaram a entender como a tecnologia pode facilitar
+            a rotina de uma empresa.
           </p>
           <p className="mt-[1em]">
-            Hoje desenvolvo sites, interfaces e aplicações para clientes reais, combinando habilidades
-            técnicas com entendimento do negócio de cada cliente. Estou sempre aberto a novas
-            oportunidades, projetos freelance e colaborações.
+            Hoje desenvolvo sites e sistemas, presto suporte técnico e faço manutenção de computadores.
+            Criei a UniwersoTech para reunir esses serviços e também atuo como freelancer.
           </p>
-          <a
-            href="#trajetoria"
-            onClick={(event) => followSection(event)}
-            className={cn(
-              'group mt-4 inline-flex min-h-11 items-center gap-2.5 text-sm leading-[1.65] font-medium text-(--signal-ink) min-[581px]:mt-6',
-              'underline decoration-[#76818e] underline-offset-[6px] transition-colors duration-200',
-              'hover:text-(--signal-blue) hover:decoration-current focus-visible:text-(--signal-blue) focus-visible:decoration-current',
-              'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--signal-blue)',
-            )}
-          >
-            Ver trajetória
-            <ArrowRight
-              size={17}
-              strokeWidth={1.6}
-              aria-hidden="true"
-              className={cn(
-                iconTransition,
-                'motion-safe:group-hover:translate-x-0.75 motion-safe:group-focus-visible:translate-x-0.75',
-              )}
-            />
-          </a>
         </div>
 
-        <div>
-          <h3 className="mb-3 text-sm leading-normal font-medium tracking-normal text-(--signal-muted)">Funções</h3>
-          <ul className="grid gap-x-6 border-t border-(--signal-line) min-[581px]:grid-cols-2 min-[901px]:grid-cols-1">
-            {roles.map(({ icon: Icon, label }) => (
+        <section id="trajetoria" aria-labelledby="trajectory-title">
+          <h3 id="trajectory-title" className="mb-3 text-sm leading-normal font-medium tracking-normal text-(--signal-muted)">
+            Trajetória
+          </h3>
+          <ol className="border-t border-(--signal-line)">
+            {experiences.map(({ period, title }) => (
               <li
-                key={label}
+                key={period}
                 className={cn(
-                  'group flex items-center gap-4 border-b border-[#eff2f7]/10 py-[clamp(13px,1vw,16px)] font-medium',
-                  'motion-safe:transition-colors duration-260',
-                  'motion-safe:pointer-fine:hover:border-[#80baff]/36 motion-safe:pointer-fine:hover:bg-[#80baff]/4',
+                  'grid grid-cols-[auto_1fr] items-baseline gap-4 border-b border-[#eff2f7]/10 py-3.5 text-sm',
+                  'min-[581px]:gap-6 min-[581px]:text-base',
+                  'transition-colors duration-260 hover:border-(--signal-blue)/35',
                 )}
               >
-                <Icon
-                  size={19}
-                  strokeWidth={1.6}
-                  aria-hidden="true"
-                  className={cn(iconTransition, 'shrink-0 text-(--signal-blue) motion-safe:pointer-fine:group-hover:-translate-y-0.5')}
-                />
-                {label}
+                <span className="w-[7.5em] text-xs tabular-nums text-(--signal-blue) min-[581px]:text-sm">
+                  {period}
+                </span>
+                <span className="font-medium text-pretty">{title}</span>
               </li>
             ))}
-          </ul>
-        </div>
+          </ol>
+        </section>
       </div>
     </section>
   )

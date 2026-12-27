@@ -22,11 +22,11 @@ O site é organizado em uma experiência de página única (*single-page*), divi
 
 - **Hero** apresenta o portfólio e acompanha a montagem de uma placa até a formação de uma interface. A ilustração em SVG funciona como alternativa à cena 3D.
 - **Tech Marquee**: Faixa com efeito de rolagem contínua destacando as principais ferramentas e linguagens do ecossistema.
-- **Sobre Mim & Habilidades**: Resumo da minha atuação profissional, stack de tecnologias que domino e princípios de código limpo e acessibilidade.
+- **Sobre Mim & Habilidades** reúne minha trajetória profissional e as tecnologias que domino.
 - **Serviços**: Os tipos de soluções que desenvolvo, cobrindo landing pages de alta conversão, sites institucionais e desenvolvimento de interfaces web sob medida.
 - **Projetos**: Vitrine dos trabalhos desenvolvidos. Os cards simulam a interface de uma janela de navegador, contam com sistema de filtros por categoria (sites, sistemas, estudos) e trazem links diretos para a aplicação no ar e o repositório no GitHub.
-- **Processo de Trabalho & Diferenciais**: Explicação de como atuo em cada etapa do projeto — desde o entendimento da demanda e prototipagem até o desenvolvimento, otimização e entrega final.
-- **Linha do Tempo & Formação**: Histórico de marcos na carreira, cursos e base educacional.
+- **Diferenciais** reúne os princípios que orientam meu trabalho, como atendimento próximo, soluções personalizadas e comunicação clara.
+- **Formação** apresenta meus cursos e minha formação acadêmica.
 - **Disponibilidade & Contato** reúne informações sobre novos projetos, redes sociais e contato por e-mail.
 
 ---

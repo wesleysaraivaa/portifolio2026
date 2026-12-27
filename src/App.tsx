@@ -1,7 +1,6 @@
 import { usePageScroll } from './lib/scroll'
 import { Header } from './components/layout/Header'
 import { Hero } from './components/sections/Hero'
-import { TechMarquee } from './components/sections/TechMarquee'
 import { About } from './components/sections/About'
 import { Skills } from './components/sections/Skills'
 import { Services } from './components/sections/Services'
@@ -22,7 +21,6 @@ export default function App() {
         <Header />
         <main id="main-content" tabIndex={-1}>
           <Hero />
-          <TechMarquee />
           <About />
           <Skills />
           <Services />

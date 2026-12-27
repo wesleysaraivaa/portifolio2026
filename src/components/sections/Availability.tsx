@@ -55,7 +55,7 @@ export function Availability() {
           height="960"
           loading="lazy"
           decoding="async"
-          className="absolute -inset-y-[6%] h-[112%] w-full object-cover object-[65%_50%] saturate-[.65]"
+          className="absolute inset-y-[-6%] h-[112%] w-full object-cover object-[65%_50%] saturate-[.65]"
         />
         <div
           className={cn(

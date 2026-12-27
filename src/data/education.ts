@@ -1,6 +1,5 @@
 export interface Education {
   id: number
-  number: string
   degree: string
   institution: string
   period: string
@@ -11,8 +10,7 @@ export interface Education {
 export const educations: Education[] = [
   {
     id: 1,
-    number: '01',
-    degree: 'ANÁLISE E DESENVOLVIMENTO DE SISTEMAS',
+    degree: 'Análise e Desenvolvimento de Sistemas',
     institution: 'Anhanguera Educacional',
     period: '2018 – 2021',
     type: 'Tecnólogo',
@@ -20,8 +18,7 @@ export const educations: Education[] = [
   },
   {
     id: 2,
-    number: '02',
-    degree: 'TÉCNICO EM INFORMÁTICA',
+    degree: 'Técnico em Informática',
     institution: 'EEEP Governador Waldemar de Alcântara',
     period: '2009 – 2011',
     type: 'Curso Técnico',

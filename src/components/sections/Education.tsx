@@ -1,71 +1,46 @@
-import { motion, useInView } from 'framer-motion'
-import { useRef } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { educations } from '@/data/education'
-import { GraduationCap, Award } from 'lucide-react'
-import { staggerContainer, staggerItem } from '@/lib/animations'
-import { SectionHeader } from '@/components/shared/SectionHeader'
-
-const iconMap = { Tecnólogo: GraduationCap, 'Curso Técnico': Award } as const
+import { cn } from '@/lib/utils'
 
 export function Education() {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, amount: 0.1 })
-
   return (
-    <section id="formacao" className="py-24 md:py-32 bg-[#18181b] relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 md:px-6">
-        <SectionHeader index="05" title="FORMAÇÃO" className="mb-12" />
-
-        <motion.div
-          ref={ref}
-          variants={staggerContainer}
-          initial="hidden"
-          animate={isInView ? 'visible' : 'hidden'}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr] gap-0"
-        >
-          {educations.map((edu) => {
-            const Icon = iconMap[edu.type as keyof typeof iconMap] || GraduationCap
-            return (
-              <motion.article
-                key={edu.id}
-                variants={staggerItem}
-                className="relative card p-8 bg-[#09090b]"
+    <section id="formacao" aria-labelledby="education-title">
+      <h3 id="education-title" className="mb-3 text-sm leading-normal font-medium tracking-normal text-(--signal-muted)">
+        Formação
+      </h3>
+      <ul className="border-t border-(--signal-line)">
+        {educations.map(({ id, degree, institution, period, type, description }) => (
+          <li key={id} className="border-b border-[#eff2f7]/10 transition-colors hover:border-(--signal-blue)/35">
+            <details className="group">
+              <summary
+                className={cn(
+                  'flex cursor-pointer list-none items-center justify-between gap-3 py-3.5',
+                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--signal-blue)',
+                  '[&::-webkit-details-marker]:hidden',
+                )}
               >
-                <span
-                  aria-hidden="true"
-                  className="absolute top-4 right-6 text-6xl font-black text-brand-900 leading-none tracking-tighter select-none"
-                >
-                  {edu.number}
+                <span className="grid gap-1.5">
+                  <span className="text-sm font-medium text-pretty min-[581px]:text-base">{degree}</span>
+                  <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[13px] text-(--signal-muted)">
+                    <span className="tabular-nums text-(--signal-blue)">{period}</span>
+                    {institution}
+                  </span>
                 </span>
-
-                <Icon
-                  size={24}
-                  className="text-brand-400 mb-5"
+                <ChevronDown
                   aria-hidden="true"
+                  size={17}
+                  strokeWidth={1.5}
+                  className="shrink-0 text-(--signal-muted) group-hover:text-(--signal-blue) group-open:rotate-180 motion-safe:transition-transform motion-safe:duration-250"
                 />
-
-              <span className="text-[10px] font-mono uppercase tracking-widest text-brand-300 bg-brand-900/40 border border-brand-900 px-2 py-0.5 mb-4 inline-block">
-                {edu.type}
-              </span>
-
-              <h3 className="text-lg font-semibold tracking-[-0.01em] text-[#fafafa] leading-tight mb-2">
-                {edu.degree}
-              </h3>
-
-              <p className="font-mono text-sm text-brand-400 mb-1">
-                {edu.institution}
+              </summary>
+              <p className="pt-1 pb-4 text-sm leading-relaxed text-pretty text-[#b5becb]">
+                <span className="mb-1 block font-medium text-(--signal-ink)">{type}</span>
+                {description}
               </p>
-              <p className="font-mono text-xs text-[#a1a1aa] mb-5 uppercase tracking-widest">
-                {edu.period}
-              </p>
-
-              <p className="text-sm md:text-base text-[#71717a] leading-relaxed">
-                {edu.description}
-              </p>
-            </motion.article>
-          )})}
-        </motion.div>
-      </div>
+            </details>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }

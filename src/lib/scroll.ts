@@ -26,6 +26,29 @@ export function usePageScroll() {
         gsap.ticker.lagSmoothing(500, 33)
       }
     })
-    return () => media.revert()
+
+    // A âncora pode chegar antes da montagem das seções e do ajuste de altura da Hero.
+    const hash = window.location.hash
+    const target = document.getElementById(hash.slice(1))
+    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+    let frame = 0
+    let cancelled = false
+    if (target?.matches('main section')) {
+      void document.fonts.ready.then(() => {
+        if (cancelled) return
+        frame = requestAnimationFrame(() => {
+          if (window.location.hash !== hash) return
+          // Preserva a posição restaurada pelo navegador ao voltar ou recarregar.
+          if (window.scrollY !== 0 && navigation?.type !== 'navigate') return
+          target.scrollIntoView({ behavior: 'instant', block: 'start' })
+        })
+      })
+    }
+
+    return () => {
+      cancelled = true
+      cancelAnimationFrame(frame)
+      media.revert()
+    }
   }, [])
 }

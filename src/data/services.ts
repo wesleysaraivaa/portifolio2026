@@ -1,43 +1,40 @@
+import { Cpu, Globe, Headphones, LayoutDashboard, type LucideIcon } from 'lucide-react'
+
 interface Service {
   id: number
-  number: string
   title: string
   description: string
-  items: string[]
-  icon: string
+  icon: LucideIcon
+  image: string
 }
 
 export const services: Service[] = [
   {
     id: 1,
-    number: '01',
-    title: 'DESENVOLVIMENTO DE SITES',
-    description: 'Criação de sites profissionais voltados para fortalecer a presença digital de empresas e profissionais.',
-    items: ['Landing pages', 'Sites institucionais', 'Portfólios', 'SEO', 'Responsividade'],
-    icon: 'Globe',
+    title: 'Desenvolvimento de sites',
+    description: 'Crio sites institucionais, portfólios e landing pages com design responsivo e otimização para buscas.',
+    icon: Globe,
+    image: '/site-florenzi-gelato.webp',
   },
   {
     id: 2,
-    number: '02',
-    title: 'SISTEMAS WEB',
-    description: 'Desenvolvimento de aplicações e sistemas web com foco em usabilidade e performance.',
-    items: ['Painéis administrativos', 'Dashboards', 'Formulários', 'APIs', 'Aplicações customizadas'],
-    icon: 'LayoutDashboard',
+    title: 'Sistemas web',
+    description: 'Crio painéis de gestão e formulários sob medida. Integro seu sistema a outros serviços via API.',
+    icon: LayoutDashboard,
+    image: '/sistemas.webp',
   },
   {
     id: 3,
-    number: '03',
-    title: 'MANUTENÇÃO DE COMPUTADORES',
-    description: 'Diagnóstico, limpeza, formatação e montagem de computadores para uso pessoal e empresarial.',
-    items: ['Diagnóstico completo', 'Limpeza interna', 'Formatação', 'Montagem personalizada', 'Upgrade de hardware'],
-    icon: 'Cpu',
+    title: 'Manutenção de computadores',
+    description: 'Faço diagnóstico, limpeza e formatação. Também monto computadores e troco componentes.',
+    icon: Cpu,
+    image: '/manutencao.webp',
   },
   {
     id: 4,
-    number: '04',
-    title: 'SUPORTE TÉCNICO',
-    description: 'Atendimento técnico especializado para resolução de problemas e orientação ao usuário.',
-    items: ['Instalação de software', 'Configuração de sistemas', 'Diagnóstico remoto', 'Orientação ao usuário', 'Atendimento presencial'],
-    icon: 'Headphones',
+    title: 'Suporte técnico',
+    description: 'Instalo programas, configuro sistemas e resolvo problemas técnicos à distância ou presencialmente.',
+    icon: Headphones,
+    image: '/suporte.webp',
   },
 ]

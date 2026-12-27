@@ -1,91 +1,118 @@
-import { motion, useInView } from 'framer-motion'
 import { useRef } from 'react'
-import { Globe, LayoutDashboard, FileCode, Cpu, Headphones, ArrowUpRight } from 'lucide-react'
+import { useGSAP } from '@gsap/react'
+import { gsap } from 'gsap'
+import { ArrowUpRight } from 'lucide-react'
 import { services } from '@/data/services'
-import { staggerContainer, staggerItem } from '@/lib/animations'
-import { SectionHeader } from '@/components/shared/SectionHeader'
-import { scrollToSection } from '@/lib/navigation'
-
-const iconMap = { Globe, LayoutDashboard, FileCode, Cpu, Headphones } as const
+import { followSection } from '@/lib/navigation'
+import { cn } from '@/lib/utils'
 
 export function Services() {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, amount: 0.1 })
+  const section = useRef<HTMLElement>(null)
 
-  const handleContact = () => {
-    scrollToSection('#contato')
-  }
+  useGSAP(() => {
+    const media = gsap.matchMedia(section)
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.fromTo('.signal-grid', { yPercent: -3 }, {
+        yPercent: 3,
+        ease: 'none',
+        scrollTrigger: { trigger: section.current, start: 'top bottom', end: 'bottom top', scrub: .4 },
+      })
+    })
+    return () => media.revert()
+  }, { scope: section })
 
   return (
-    <section id="servicos" className="py-24 md:py-32 bg-[#18181b] relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 md:px-6">
-        <SectionHeader index="03" title="SERVIÇOS" subtitle="O QUE EU FAÇO" />
-
-        <motion.div
-          ref={ref}
-          variants={staggerContainer}
-          initial="hidden"
-          animate={isInView ? 'visible' : 'hidden'}
-          className="border-t border-[#27272a]"
+    <section
+      id="servicos"
+      ref={section}
+      aria-labelledby="services-title"
+      className={cn(
+        'relative isolate overflow-clip font-[Geist_Variable,system-ui,sans-serif] text-(--signal-ink)',
+        'bg-[radial-gradient(ellipse_at_10%_38%,#192433,transparent_48%),radial-gradient(ellipse_at_86%_55%,#51382c4d,transparent_45%),linear-gradient(180deg,#09090b,#101319_55%,#09090b)]',
+      )}
+    >
+      <div
+        aria-hidden="true"
+        className="signal-grid inset-[-4%_0]! mask-[radial-gradient(ellipse_65%_60%_at_20%_45%,#000,transparent)]!"
+      />
+      <div className="mx-auto max-w-[1720px] px-(--signal-gutter) py-[clamp(48px,9vw,72px)] min-[901px]:py-[clamp(64px,7.5vw,120px)]">
+        <h2
+          id="services-title"
+          className={cn(
+            'mb-7 text-[clamp(2rem,6.5vw,3.25rem)] leading-[1.05] font-medium tracking-[-0.048em]',
+            'min-[901px]:mb-9 min-[901px]:text-[clamp(2.25rem,3.8vw,4rem)]',
+          )}
         >
-          {services.map((service) => {
-            const Icon = iconMap[service.icon as keyof typeof iconMap]
-            return (
-              <motion.button
-                key={service.id}
-                type="button"
-                variants={staggerItem}
-                onClick={handleContact}
-                aria-label={`Solicitar serviço: ${service.title}`}
-                className="group relative block w-full text-left cursor-pointer border-b border-[#27272a] transition-colors duration-300 hover:bg-white/3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-400"
+          Serviços
+        </h2>
+
+        <ul className="border-t border-(--signal-line)">
+          {services.map(({ id, title, description, icon: Icon, image }) => (
+            <li key={id} className="border-b border-(--signal-line)">
+              <a
+                href="#contato"
+                onClick={(event) => followSection(event)}
+                aria-label={`${title} — solicitar serviço`}
+                aria-describedby={`service-description-${id}`}
+                className={cn(
+                  'group relative isolate grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-3 py-6',
+                  'sm:grid-cols-[1fr_30%_auto] sm:gap-x-6',
+                  'lg:grid-cols-[1.1fr_1.2fr_0.8fr_auto] lg:gap-x-[2.4vw]',
+                  'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--signal-blue)',
+                  'before:absolute before:inset-0 before:-z-1 before:bg-linear-to-r before:from-[#80baff0a] before:via-transparent before:to-[#ffcc990a]',
+                  'before:shadow-[0_12px_28px_-12px_#0008,inset_0_1px_0_#ffffff0d]',
+                  'before:opacity-0 motion-safe:before:transition-opacity motion-safe:before:duration-300 hover:before:opacity-100 focus-visible:before:opacity-100',
+                )}
               >
-                <span
+                <h3 className="flex items-center gap-3 text-[clamp(1.125rem,2.4vw,1.75rem)] leading-tight font-medium tracking-[-0.032em] text-balance lg:gap-4">
+                  <Icon
+                    aria-hidden="true"
+                    strokeWidth={1.5}
+                    className="size-5 shrink-0 text-(--signal-blue) lg:size-6"
+                  />
+                  {title}
+                </h3>
+                <p
+                  id={`service-description-${id}`}
+                  className="col-span-2 text-sm leading-relaxed text-pretty text-(--signal-muted) sm:col-span-1 sm:col-start-1 sm:row-start-2 lg:col-start-2 lg:row-start-1 lg:text-base"
+                >
+                  {description}
+                </p>
+                <div
                   aria-hidden="true"
-                  className="absolute left-0 top-0 bottom-0 w-0.5 bg-brand-400 origin-top scale-y-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-y-100 group-focus-visible:scale-y-100"
-                />
-
-                <div className="grid grid-cols-1 md:grid-cols-12 items-start gap-x-8 gap-y-4 py-8 md:py-10 md:pl-8 md:pr-16">
-                  <span className="font-mono text-xs tracking-[0.2em] text-[#52525b] transition-colors duration-300 group-hover:text-brand-400 md:col-span-1">
-                    {service.number}
-                  </span>
-
-                  <h3 className="flex items-start gap-4 text-xl md:text-2xl font-black uppercase leading-[1.05] tracking-[-0.02em] text-[#fafafa] md:col-span-5">
-                    {Icon && (
-                      <Icon
-                        size={22}
-                        className="mt-0.5 shrink-0 text-brand-400"
-                        aria-hidden="true"
-                      />
+                  className={cn(
+                    'relative -my-6 hidden self-stretch overflow-hidden sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:block',
+                    'lg:col-start-3 lg:row-span-1 lg:min-h-[clamp(124px,10vw,150px)]',
+                    'mask-[linear-gradient(90deg,transparent,#000_28%_73%,transparent)]',
+                    'after:absolute after:inset-0 after:bg-linear-to-b after:from-[#0c1016]/50 after:via-transparent after:to-[#0c1016]/60',
+                  )}
+                >
+                  <img
+                    src={image}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className={cn(
+                      'absolute inset-0 size-full object-cover object-[50%_65%] opacity-70 saturate-50',
+                      'motion-safe:transition-[scale,opacity,filter] motion-safe:duration-700 motion-safe:ease-(--signal-ease)',
+                      'group-hover:opacity-95 group-hover:saturate-75 motion-safe:group-hover:scale-105',
                     )}
-                    <span>{service.title}</span>
-                  </h3>
-
-                  <p className="text-sm md:text-base text-[#a1a1aa] leading-relaxed md:col-span-3">
-                    {service.description}
-                  </p>
-
-                  <ul className="flex flex-wrap gap-x-4 gap-y-1.5 md:col-span-3">
-                    {service.items.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#71717a]"
-                      >
-                        <span aria-hidden="true" className="size-1 shrink-0 bg-brand-500" />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
+                  />
                 </div>
-
                 <ArrowUpRight
-                  size={20}
                   aria-hidden="true"
-                  className="hidden md:block absolute right-6 top-1/2 -translate-y-1/2 text-[#52525b] transition-all duration-300 group-hover:text-brand-400 group-hover:translate-x-0.5 group-hover:-translate-y-[calc(50%+2px)]"
+                  strokeWidth={1.5}
+                  className={cn(
+                    'col-start-2 row-start-1 size-5 text-(--signal-muted) sm:col-start-3 sm:row-span-2 sm:size-6 lg:col-start-4 lg:row-span-1',
+                    'motion-safe:transition-[translate,color] motion-safe:duration-300 motion-safe:ease-(--signal-ease)',
+                    'group-hover:text-(--signal-blue) group-focus-visible:text-(--signal-blue)',
+                    'motion-safe:group-hover:translate-x-1 motion-safe:group-hover:-translate-y-1',
+                  )}
                 />
-              </motion.button>
-            )
-          })}
-        </motion.div>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )

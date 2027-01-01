@@ -4,6 +4,20 @@ interface IconProps extends SVGProps<SVGSVGElement> {
   size?: number | string
 }
 
+export function WesleyMark(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg width="28" height="22" viewBox="0 0 28 22" aria-hidden="true" {...props}>
+      <path
+        d="M1 4 6 18l5-10 5 10 5-14M19 10l5 3 3-7"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 export function Github({ size = 24, className, ...props }: IconProps) {
   return (
     <svg

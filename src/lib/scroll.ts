@@ -33,7 +33,7 @@ export function usePageScroll() {
     const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
     let frame = 0
     let cancelled = false
-    if (target?.matches('main section')) {
+    if (target?.matches('main section, footer')) {
       void document.fonts.ready.then(() => {
         if (cancelled) return
         frame = requestAnimationFrame(() => {

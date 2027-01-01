@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, ChevronDown } from 'lucide-react'
 import { useGSAP } from '@gsap/react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { WesleyMark } from '@/components/ui/icons'
 import { followSection } from '@/lib/navigation'
 import { navigationItems } from './navigationItems'
 import { MobileMenu } from './MobileMenu'
@@ -67,9 +68,7 @@ export function Header() {
     <header ref={header} className="phase-header">
       <div className="phase-header-inner">
         <a className="phase-brand" href="#inicio" onClick={(event) => followSection(event)} aria-label="Wesley Saraiva, início">
-          <svg viewBox="0 0 28 22" width="28" height="22" aria-hidden="true">
-            <path d="M1 4 6 18l5-10 5 10 5-14M19 10l5 3 3-7" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-          </svg>
+          <WesleyMark />
           <span>Wesley Saraiva</span>
         </a>
         <nav className="phase-desktop-nav" aria-label="Navegação principal">

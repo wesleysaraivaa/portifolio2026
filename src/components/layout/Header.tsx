@@ -67,7 +67,13 @@ export function Header() {
   return (
     <header ref={header} className="phase-header">
       <div className="phase-header-inner">
-        <a className="phase-brand" href="#inicio" onClick={(event) => followSection(event)} aria-label="Wesley Saraiva, início">
+        <a
+          className="phase-brand"
+          href="#inicio"
+          onClick={followSection}
+          aria-label="Wesley Saraiva, início"
+          aria-current={active === '#inicio' ? 'location' : undefined}
+        >
           <WesleyMark />
           <span>Wesley Saraiva</span>
         </a>
@@ -105,13 +111,20 @@ export function Header() {
             ))}
           </ul>
         </nav>
-        <a href="#contato" className="phase-contact-link" onClick={(event) => followSection(event)}
+        <a href="#contato" className="phase-contact-link" onClick={followSection}
           aria-current={active === '#contato' ? 'location' : undefined}>
-          Contato <ArrowUpRight size={16} aria-hidden="true" />
+          Contato <ArrowUpRight size={17} strokeWidth={1.75} aria-hidden="true" />
         </a>
         <MobileMenu active={active} />
       </div>
       <svg className="phase-nav-progress" viewBox="0 0 1000 4" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="phase-progress-gradient">
+            <stop stopColor="#80baff" />
+            <stop offset=".7" stopColor="#a3c9f6" />
+            <stop offset="1" stopColor="#e9af87" />
+          </linearGradient>
+        </defs>
         <path d={progressPath} pathLength="1" />
         <path ref={progress} className="phase-nav-progress-fill" d={progressPath} pathLength="1" strokeDasharray="1" strokeDashoffset="1" />
       </svg>
